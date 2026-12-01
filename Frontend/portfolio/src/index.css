@@ -159,46 +159,49 @@ button:focus-visible {
 } */
 
 .prose {
-  @apply text-base text-gray-800 leading-relaxed;
+  @apply text-base text-slate-700 dark:text-slate-300 leading-relaxed;
 }
 .prose h1 {
-  @apply text-3xl font-inter font-bold mt-6 mb-4;
+  @apply text-3xl font-inter font-bold mt-6 mb-4 text-slate-950 dark:text-white;
 }
 .prose h2 {
-  @apply text-2xl font-inter font-bold mt-5 mb-3;
+  @apply text-2xl font-inter font-bold mt-5 mb-3 text-slate-950 dark:text-white;
 }
 .prose h3 {
-  @apply text-xl font-inter font-bold mt-4 mb-2;
+  @apply text-xl font-inter font-bold mt-4 mb-2 text-slate-950 dark:text-white;
+}
+.prose h4 {
+  @apply text-lg font-inter font-bold mt-4 mb-2 text-slate-950 dark:text-white;
 }
 .prose p {
-  @apply mb-4;
+  @apply mb-4 text-slate-700 dark:text-slate-300;
 }
 .prose a {
-  @apply text-blue-600 underline hover:text-blue-800;
+  @apply text-blue-600 dark:text-blue-400 underline hover:text-blue-800 dark:hover:text-blue-300;
 }
 .prose ul {
-  @apply list-disc list-inside mb-4 pl-4;
+  @apply list-disc list-inside mb-4 pl-4 text-slate-700 dark:text-slate-300;
 }
 .prose ol {
-  @apply list-decimal list-inside mb-4 pl-4;
+  @apply list-decimal list-inside mb-4 pl-4 text-slate-700 dark:text-slate-300;
 }
 .prose li {
   @apply mb-1;
 }
 .prose blockquote {
-  @apply border-l-4 border-gray-300 pl-4 italic text-gray-700 bg-gray-50 py-2 my-4 rounded-r-md;
+  @apply border-l-4 border-blue-500 pl-4 italic text-slate-700 dark:text-slate-300 bg-blue-50/50 dark:bg-slate-900/60 py-2 my-4 rounded-r-md;
 }
 .prose pre {
-  @apply bg-gray-900 text-gray-100 p-4 rounded-md overflow-x-auto mb-4;
+  @apply bg-slate-950 text-slate-200 border border-slate-800 p-4 rounded-md overflow-x-auto mb-4;
 }
 .prose code {
-  @apply bg-gray-100 text-red-600 px-1 py-0.5 rounded text-sm;
+  @apply bg-slate-100 dark:bg-slate-800/80 text-blue-600 dark:text-blue-300 px-1.5 py-0.5 rounded text-sm;
 }
 .prose pre code {
   @apply bg-transparent text-inherit p-0;
 }
 .prose strong {
-  @apply font-bold;
+  @apply font-bold text-slate-900 dark:text-white;
 }
 .prose em {
   @apply italic;
@@ -236,11 +239,30 @@ button:focus-visible {
   text-align: left;
   vertical-align: top;
 }
+:is(.dark .prose) table {
+  border-color: #334155;
+}
+:is(.dark .prose) thead {
+  background-color: #1e293b;
+}
+:is(.dark .prose) th {
+  border-color: #334155;
+}
+:is(.dark .prose) td {
+  border-color: #334155;
+  color: #cbd5e1;
+}
 .prose tr:nth-child(even) td {
   background-color: #f8fafc;
 }
+:is(.dark .prose) tr:nth-child(even) td {
+  background-color: rgba(15, 23, 42, 0.6);
+}
 .prose tr:hover td {
   background-color: #eff6ff;
+}
+:is(.dark .prose) tr:hover td {
+  background-color: rgba(30, 41, 59, 0.6);
 }
 
 /* ── Jodit-specific overrides ── */
@@ -256,7 +278,7 @@ button:focus-visible {
 
 /* ── HR divider ── */
 .prose hr {
-  @apply border-0 border-t-2 border-slate-200 my-8;
+  @apply border-0 border-t-2 border-slate-200 dark:border-slate-800 my-8;
 }
 
 /* ── Strikethrough ── */
