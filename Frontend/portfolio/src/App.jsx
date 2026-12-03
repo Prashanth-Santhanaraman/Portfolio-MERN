@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrowserRouter as Router, Route, Routes, Link } from "react-router-dom";
 import Home from "./Home";
+import HomeV2 from "./HomeV2";
 import Navbar from "./Navbar";
 import "./App.css";
 import Projects from "./Projects";
@@ -35,6 +36,7 @@ function App() {
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/home-v2" element={<HomeV2 />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/post/:id" element={<ProjectPostPage />} />
           <Route path="/blogs" element={<Blogs />} />
