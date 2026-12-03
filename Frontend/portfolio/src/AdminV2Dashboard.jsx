@@ -1,14 +1,17 @@
 import { useNavigate } from "react-router-dom";
-import { 
-  FaPlus, 
-  FaEdit, 
-  FaTrashAlt, 
-  FaBlog, 
-  FaProjectDiagram, 
+import {
+  FaPlus,
+  FaEdit,
+  FaTrashAlt,
+  FaBlog,
+  FaProjectDiagram,
   FaStar,
   FaShieldAlt,
   FaSignOutAlt,
-  FaUserCircle
+  FaUserCircle,
+  FaArrowRight,
+  FaExternalLinkAlt,
+  FaExclamationTriangle,
 } from "react-icons/fa";
 import { useAdminAuth } from "./context/AdminAuthContext";
 
@@ -21,269 +24,291 @@ export default function AdminV2Dashboard() {
     navigate("/admin-v2/login");
   };
 
+  const managementItems = [
+    {
+      title: "Edit Blog",
+      description: "Modify published articles & drafts",
+      badge: "Update",
+      icon: FaEdit,
+      path: "/admin-v2/editblog",
+      accent: "amber",
+    },
+    {
+      title: "Edit Project",
+      description: "Update project descriptions & links",
+      badge: "Update",
+      icon: FaEdit,
+      path: "/admin-v2/editproject",
+      accent: "orange",
+    },
+    {
+      title: "Featured Projects",
+      description: "Reorder your Top 3 highlighted items",
+      badge: "Featured",
+      icon: FaStar,
+      path: "/admin-v2/edittop3projects",
+      accent: "indigo",
+    },
+    {
+      title: "Blog Visibility",
+      description: "Toggle Blog Draft ⇄ Production modes",
+      badge: "Visibility",
+      icon: FaShieldAlt,
+      path: "/admin-v2/blogsettings",
+      accent: "teal",
+    },
+    {
+      title: "Project Visibility",
+      description: "Toggle Project Draft ⇄ Production modes",
+      badge: "Visibility",
+      icon: FaProjectDiagram,
+      path: "/admin-v2/projectsettings",
+      accent: "cyan",
+    },
+  ];
+
+  const accentStyles = {
+    amber: {
+      iconBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+      badge: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
+      hoverBorder: "hover:border-amber-400/60 dark:hover:border-amber-500/50",
+    },
+    orange: {
+      iconBg: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
+      badge: "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/20",
+      hoverBorder: "hover:border-orange-400/60 dark:hover:border-orange-500/50",
+    },
+    indigo: {
+      iconBg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
+      badge: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20",
+      hoverBorder: "hover:border-indigo-400/60 dark:hover:border-indigo-500/50",
+    },
+    teal: {
+      iconBg: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
+      badge: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/20",
+      hoverBorder: "hover:border-teal-400/60 dark:hover:border-teal-500/50",
+    },
+    cyan: {
+      iconBg: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20",
+      badge: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/20",
+      hoverBorder: "hover:border-cyan-400/60 dark:hover:border-cyan-500/50",
+    },
+  };
+
   return (
-    <div className="max-w-5xl mx-auto px-4 my-10 mb-24 font-inter">
-      {/* Top Header Bar with User & Logout */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10 pb-5 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold uppercase tracking-wider mb-2 border border-emerald-300 dark:border-emerald-800">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Authenticated Secure Session
-          </div>
-          <h1 className="font-unbounded text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <span className="text-blue-600 dark:text-blue-400">&lt;</span>
-            Admin Dashboard
-            <span className="text-blue-600 dark:text-blue-400">/&gt;</span>
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Logged in as <strong className="text-slate-900 dark:text-white font-bold">{adminUser?.username || "Admin"}</strong>. All actions are verified.
-          </p>
-        </div>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 my-8 mb-24 font-inter">
+      {/* Top Command Header */}
+      <header className="relative rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 mb-8 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold tracking-wide mb-3 border border-emerald-500/20">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Authenticated Session Active</span>
+            </div>
 
-        {/* User profile & Logout */}
-        <div className="flex items-center gap-3 self-start sm:self-auto">
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <FaUserCircle className="text-sm text-blue-500" />
-            <span>{adminUser?.username || "Admin"}</span>
+            <h1 className="font-unbounded text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Admin Studio
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+              Welcome back,{" "}
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
+                {adminUser?.username || "Admin"}
+              </span>
+              . Manage your articles, projects, and visibility settings from one place.
+            </p>
           </div>
-          
-          <button
-            onClick={handleLogout}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-slate-950 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 transition-all text-xs font-bold shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] hover:-translate-y-0.5"
-          >
-            <FaSignOutAlt className="text-xs" />
-            <span>Sign Out</span>
-          </button>
-        </div>
-      </div>
 
-      <div className="space-y-8">
-        {/* Section 1: Creation Actions */}
-        <div>
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-1">
-            Create Content
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Add Blog */}
-            <div
+          {/* Right Actions */}
+          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+            <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <FaUserCircle className="text-sm text-blue-500" />
+              <span>{adminUser?.username || "Admin"}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all"
+            >
+              <span>View Site</span>
+              <FaExternalLinkAlt className="text-[10px] opacity-70" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-600 text-rose-600 hover:text-white dark:text-rose-400 dark:hover:text-white border border-rose-500/20 hover:border-rose-600 text-xs font-semibold transition-all"
+            >
+              <FaSignOutAlt className="text-xs" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="space-y-10">
+        {/* Section 1: Quick Create (Bento Hero Cards) */}
+        <section>
+          <div className="flex items-center justify-between mb-4 px-1">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+              Create Content
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Add Blog Post */}
+            <button
+              type="button"
               onClick={() => navigate("/admin-v2/addblog")}
-              className="group relative flex items-center justify-between p-5 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/40 backdrop-blur-md cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/10 overflow-hidden"
+              className="group text-left relative flex items-center justify-between p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-gradient-to-br from-emerald-50/80 via-white to-white dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 hover:border-emerald-400/70 dark:hover:border-emerald-500/50 shadow-sm hover:shadow-lg hover:shadow-emerald-500/5 hover:-translate-y-0.5 transition-all duration-200"
             >
               <div className="flex items-center gap-4">
-                <div className="p-3.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 shrink-0">
                   <FaBlog className="text-xl" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-base text-emerald-950 dark:text-emerald-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                     Add Blog Post
                   </h3>
-                  <p className="text-xs text-emerald-700/70 dark:text-emerald-300/70 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Draft or publish a new article with live preview
                   </p>
                 </div>
               </div>
-              <span className="p-2.5 rounded-xl bg-emerald-200/60 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 group-hover:bg-emerald-600 group-hover:text-white transition-all shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white flex items-center justify-center transition-all shrink-0">
                 <FaPlus className="text-xs" />
               </span>
-            </div>
+            </button>
 
-            {/* Add Project */}
-            <div
+            {/* Add New Project */}
+            <button
+              type="button"
               onClick={() => navigate("/admin-v2/addproject")}
-              className="group relative flex items-center justify-between p-5 rounded-2xl border border-blue-200 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-950/40 backdrop-blur-md cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-500 hover:shadow-xl hover:shadow-blue-500/10 overflow-hidden"
+              className="group text-left relative flex items-center justify-between p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-gradient-to-br from-blue-50/80 via-white to-white dark:from-blue-950/30 dark:via-slate-900 dark:to-slate-900 hover:border-blue-400/70 dark:hover:border-blue-500/50 shadow-sm hover:shadow-lg hover:shadow-blue-500/5 hover:-translate-y-0.5 transition-all duration-200"
             >
               <div className="flex items-center gap-4">
-                <div className="p-3.5 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
                   <FaProjectDiagram className="text-xl" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-base text-blue-950 dark:text-blue-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                     Add New Project
                   </h3>
-                  <p className="text-xs text-blue-700/70 dark:text-blue-300/70 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Draft or publish a new project with live preview
                   </p>
                 </div>
               </div>
-              <span className="p-2.5 rounded-xl bg-blue-200/60 dark:bg-blue-900 text-blue-800 dark:text-blue-200 group-hover:bg-blue-600 group-hover:text-white transition-all shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-all shrink-0">
                 <FaPlus className="text-xs" />
               </span>
-            </div>
+            </button>
           </div>
-        </div>
+        </section>
 
-        {/* Section 2: Management & Editing */}
-        <div>
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-1">
-            Edit & Feature Content
-          </h2>
+        {/* Section 2: Manage & Configure */}
+        <section>
+          <div className="flex items-center justify-between mb-4 px-1">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+              Manage &amp; Configure
+            </h2>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* Edit Blog */}
-            <div
-              onClick={() => navigate("/admin-v2/editblog")}
-              className="group relative flex flex-col justify-between p-5 rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/40 backdrop-blur-md cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-500 hover:shadow-xl hover:shadow-amber-500/10"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="p-3 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                  <FaEdit className="text-lg" />
-                </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-amber-200/70 dark:bg-amber-900/80 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700">
-                  Update
-                </span>
-              </div>
-              <div>
-                <h3 className="font-bold text-sm text-amber-950 dark:text-amber-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                  Edit Blog
-                </h3>
-                <p className="text-xs text-amber-700/70 dark:text-amber-300/70 mt-1">
-                  Modify published articles & drafts
-                </p>
-              </div>
-            </div>
+            {managementItems.map((item) => {
+              const Icon = item.icon;
+              const style = accentStyles[item.accent];
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  onClick={() => navigate(item.path)}
+                  className={`group text-left flex flex-col justify-between p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 ${style.hoverBorder}`}
+                >
+                  <div className="flex items-start justify-between w-full mb-4">
+                    <div className={`p-3 rounded-xl border ${style.iconBg}`}>
+                      <Icon className="text-lg" />
+                    </div>
+                    <span
+                      className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${style.badge}`}
+                    >
+                      {item.badge}
+                    </span>
+                  </div>
 
-            {/* Edit Project */}
-            <div
-              onClick={() => navigate("/admin-v2/editproject")}
-              className="group relative flex flex-col justify-between p-5 rounded-2xl border border-orange-200 dark:border-orange-800/60 bg-orange-50/70 dark:bg-orange-950/40 backdrop-blur-md cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-orange-500 hover:shadow-xl hover:shadow-orange-500/10"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="p-3 rounded-xl bg-orange-100 dark:bg-orange-900/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
-                  <FaEdit className="text-lg" />
-                </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-orange-200/70 dark:bg-orange-900/80 text-orange-800 dark:text-orange-200 border border-orange-300 dark:border-orange-700">
-                  Update
-                </span>
-              </div>
-              <div>
-                <h3 className="font-bold text-sm text-orange-950 dark:text-orange-100 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                  Edit Project
-                </h3>
-                <p className="text-xs text-orange-700/70 dark:text-orange-300/70 mt-1">
-                  Update project descriptions & links
-                </p>
-              </div>
-            </div>
-
-            {/* Edit Top 3 */}
-            <div
-              onClick={() => navigate("/admin-v2/edittop3projects")}
-              className="group relative flex flex-col justify-between p-5 rounded-2xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 backdrop-blur-md cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-indigo-500 hover:shadow-xl hover:shadow-indigo-500/10"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="p-3 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                  <FaStar className="text-lg" />
-                </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-indigo-200/70 dark:bg-indigo-900/80 text-indigo-800 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-700">
-                  Featured
-                </span>
-              </div>
-              <div>
-                <h3 className="font-bold text-sm text-indigo-950 dark:text-indigo-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                  Featured Projects
-                </h3>
-                <p className="text-xs text-indigo-700/70 dark:text-indigo-300/70 mt-1">
-                  Reorder your Top 3 highlighted items
-                </p>
-              </div>
-            </div>
-
-            {/* Blog Visibility Settings Card */}
-            <div
-              onClick={() => navigate("/admin-v2/blogsettings")}
-              className="group relative flex flex-col justify-between p-5 rounded-2xl border border-teal-200 dark:border-teal-800/60 bg-teal-50/70 dark:bg-teal-950/40 backdrop-blur-md cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-xl hover:shadow-teal-500/10"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="p-3 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-                  <FaShieldAlt className="text-lg" />
-                </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-teal-200/70 dark:bg-teal-900/80 text-teal-800 dark:text-teal-200 border border-teal-300 dark:border-teal-700">
-                  Visibility
-                </span>
-              </div>
-              <div>
-                <h3 className="font-bold text-sm text-teal-950 dark:text-teal-100 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                  Blog Visibility
-                </h3>
-                <p className="text-xs text-teal-700/70 dark:text-teal-300/70 mt-1">
-                  Toggle Blog Draft ⇄ Production modes
-                </p>
-              </div>
-            </div>
-
-            {/* Project Visibility Settings Card */}
-            <div
-              onClick={() => navigate("/admin-v2/projectsettings")}
-              className="group relative flex flex-col justify-between p-5 rounded-2xl border border-cyan-200 dark:border-cyan-800/60 bg-cyan-50/70 dark:bg-cyan-950/40 backdrop-blur-md cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-500 hover:shadow-xl hover:shadow-cyan-500/10"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="p-3 rounded-xl bg-cyan-100 dark:bg-cyan-900/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
-                  <FaProjectDiagram className="text-lg" />
-                </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-cyan-200/70 dark:bg-cyan-900/80 text-cyan-800 dark:text-cyan-200 border border-cyan-300 dark:border-cyan-700">
-                  Visibility
-                </span>
-              </div>
-              <div>
-                <h3 className="font-bold text-sm text-cyan-950 dark:text-cyan-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
-                  Project Visibility
-                </h3>
-                <p className="text-xs text-cyan-700/70 dark:text-cyan-300/70 mt-1">
-                  Toggle Project Draft ⇄ Production modes
-                </p>
-              </div>
-            </div>
+                  <div className="flex items-end justify-between w-full gap-2">
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        {item.description}
+                      </p>
+                    </div>
+                    <FaArrowRight className="text-xs text-slate-300 dark:text-slate-600 group-hover:text-slate-600 dark:group-hover:text-slate-300 group-hover:translate-x-0.5 transition-all shrink-0 mb-0.5" />
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </section>
 
-        {/* Section 3: Destructive Actions */}
-        <div>
-          <h2 className="text-xs font-bold uppercase tracking-wider text-rose-500/80 mb-3 px-1">
-            Danger Zone
-          </h2>
+        {/* Section 3: Danger Zone */}
+        <section>
+          <div className="flex items-center gap-2 mb-4 px-1">
+            <FaExclamationTriangle className="text-xs text-rose-500" />
+            <h2 className="text-xs font-bold uppercase tracking-widest text-rose-500">
+              Danger Zone
+            </h2>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Delete Blog */}
-            <div
+            <button
+              type="button"
               onClick={() => navigate("/admin-v2/deleteblog")}
-              className="group relative flex items-center justify-between p-4 md:p-5 rounded-2xl border border-rose-300 dark:border-rose-900 bg-rose-100/70 dark:bg-rose-950/40 cursor-pointer transition-all duration-200 hover:bg-rose-600 hover:border-rose-600 hover:text-white"
+              className="group text-left flex items-center justify-between p-5 rounded-2xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 hover:bg-rose-600 hover:border-rose-600 transition-all duration-200"
             >
               <div className="flex items-center gap-3.5">
-                <div className="p-3 rounded-xl bg-rose-200/80 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 group-hover:bg-rose-700 group-hover:text-white transition-colors">
+                <div className="p-3 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 group-hover:bg-white/20 group-hover:text-white transition-colors">
                   <FaTrashAlt className="text-base" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-rose-950 dark:text-rose-100 group-hover:text-white transition-colors">
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-rose-100 group-hover:text-white transition-colors">
                     Delete Blog
                   </h3>
-                  <p className="text-xs text-rose-700/80 dark:text-rose-300/80 group-hover:text-rose-100 transition-colors">
-                    Remove posts permanently
+                  <p className="text-xs text-slate-500 dark:text-rose-300/70 group-hover:text-rose-100 transition-colors">
+                    Remove published or draft posts permanently
                   </p>
                 </div>
               </div>
-            </div>
+              <FaArrowRight className="text-xs text-rose-300 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+            </button>
 
             {/* Delete Project */}
-            <div
+            <button
+              type="button"
               onClick={() => navigate("/admin-v2/deleteproject")}
-              className="group relative flex items-center justify-between p-4 md:p-5 rounded-2xl border border-red-300 dark:border-red-900 bg-red-100/70 dark:bg-red-950/40 cursor-pointer transition-all duration-200 hover:bg-red-600 hover:border-red-600 hover:text-white"
+              className="group text-left flex items-center justify-between p-5 rounded-2xl border border-red-200/80 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 hover:bg-red-600 hover:border-red-600 transition-all duration-200"
             >
               <div className="flex items-center gap-3.5">
-                <div className="p-3 rounded-xl bg-red-200/80 dark:bg-red-900/60 text-red-700 dark:text-red-300 group-hover:bg-red-700 group-hover:text-white transition-colors">
+                <div className="p-3 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 group-hover:bg-white/20 group-hover:text-white transition-colors">
                   <FaTrashAlt className="text-base" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-red-950 dark:text-red-100 group-hover:text-white transition-colors">
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-red-100 group-hover:text-white transition-colors">
                     Delete Project
                   </h3>
-                  <p className="text-xs text-red-700/80 dark:text-red-300/80 group-hover:text-red-100 transition-colors">
-                    Remove projects permanently
+                  <p className="text-xs text-slate-500 dark:text-red-300/70 group-hover:text-red-100 transition-colors">
+                    Remove portfolio projects permanently
                   </p>
                 </div>
               </div>
-            </div>
+              <FaArrowRight className="text-xs text-red-300 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+            </button>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
 }
-
