@@ -324,7 +324,7 @@ app.get("/getTop3Projects", async (req, res) => {
   try {
     const userDetail = await userModel
       .findOne({ _id: `${process.env.MONGODBPROFILEID}` })
-      .select("top3projects");
+      .select("top3projects selectedTop3ProjectIds projects");
 
     if (!userDetail) {
       return res.status(404).json({
@@ -332,14 +332,80 @@ app.get("/getTop3Projects", async (req, res) => {
       });
     }
 
+    const selectedIds = userDetail.selectedTop3ProjectIds || [];
+    if (selectedIds.length > 0 && Array.isArray(userDetail.projects)) {
+      const resolvedProjects = selectedIds
+        .map((id) =>
+          userDetail.projects.find(
+            (p) => p._id.toString() === id.toString() && p.status !== "draft"
+          )
+        )
+        .filter(Boolean);
+
+      if (resolvedProjects.length > 0) {
+        return res.status(200).json({
+          projects: resolvedProjects,
+          selectedIds,
+          source: "selected",
+        });
+      }
+    }
+
     return res.status(200).json({
       projects: userDetail.top3projects || [],
+      selectedIds,
+      source: "legacy",
     });
   } catch (error) {
     console.error("Error fetching top 3 projects:", error);
 
     return res.status(500).json({
       message: "Error in fetching projects! Check the console.",
+    });
+  }
+});
+
+app.put("/updateTop3Selection", async (req, res) => {
+  const { projectIds, password } = req.body;
+
+  if (!password) {
+    return res.status(400).json({ message: "Password is required !" });
+  }
+
+  if (!Array.isArray(projectIds) || projectIds.length > 3) {
+    return res
+      .status(400)
+      .json({ message: "Please select up to 3 projects." });
+  }
+
+  try {
+    const userDetail = await userModel
+      .findOne({ _id: `${process.env.MONGODBPROFILEID}` })
+      .select("+password");
+
+    if (!userDetail) {
+      return res.status(404).json({ message: "User profile not found !" });
+    }
+
+    const passwordCheck = await bcrypt.compare(password, userDetail._doc.password);
+    if (!passwordCheck) {
+      return res.status(401).json({ message: "Password is wrong !" });
+    }
+
+    const updated = await userModel.findByIdAndUpdate(
+      `${process.env.MONGODBPROFILEID}`,
+      { $set: { selectedTop3ProjectIds: projectIds } },
+      { new: true }
+    );
+
+    return res.status(200).json({
+      message: "Top 3 projects selection updated successfully !",
+      selectedIds: updated.selectedTop3ProjectIds || [],
+    });
+  } catch (error) {
+    console.error("Error updating top 3 selection:", error);
+    return res.status(500).json({
+      message: "Error updating top 3 selection! Check the console.",
     });
   }
 });
@@ -625,7 +691,12 @@ app.delete("/deleteProject/:id", async (req, res) => {
 
     const updated = await userModel.findByIdAndUpdate(
       `${process.env.MONGODBPROFILEID}`,
-      { $pull: { projects: { _id: id } } },
+      {
+        $pull: {
+          projects: { _id: id },
+          selectedTop3ProjectIds: id,
+        },
+      },
       { new: true }
     );
 
@@ -674,27 +745,39 @@ app.get("/project/post/:id", async (req, res) => {
   try {
     const user = await userModel.findOne(
       { _id: process.env.MONGODBPROFILEID },
-      { projects: 1 }
+      { projects: 1, top3projects: 1 }
     );
-    if (!user || !user.projects) {
+    if (!user || (!user.projects && !user.top3projects)) {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    const publicProjects = user.projects.filter((p) => p.status !== "draft");
+    const publicProjects = (user.projects || []).filter((p) => p.status !== "draft");
     const projectIndex = publicProjects.findIndex((p) => p._id.toString() === id);
 
-    if (projectIndex === -1) {
-      return res.status(404).json({ message: "Project not found" });
+    if (projectIndex !== -1) {
+      const projectData = publicProjects[projectIndex].toObject
+        ? publicProjects[projectIndex].toObject()
+        : { ...publicProjects[projectIndex] };
+
+      // projectNumber matching the 1-based index on Projects page
+      projectData.projectNumber = projectIndex + 1;
+
+      return res.status(200).json(projectData);
     }
 
-    const projectData = publicProjects[projectIndex].toObject
-      ? publicProjects[projectIndex].toObject()
-      : { ...publicProjects[projectIndex] };
+    // Fallback: check legacy top3projects
+    const legacyProject = (user.top3projects || []).find(
+      (p) => p._id.toString() === id
+    );
+    if (legacyProject) {
+      const projectData = legacyProject.toObject
+        ? legacyProject.toObject()
+        : { ...legacyProject };
+      projectData.projectNumber = null;
+      return res.status(200).json(projectData);
+    }
 
-    // projectNumber matching the 1-based index on Projects page
-    projectData.projectNumber = projectIndex + 1;
-
-    res.status(200).json(projectData);
+    return res.status(404).json({ message: "Project not found" });
   } catch (error) {
     res.status(500).json({ message: "Server Error", error });
   }

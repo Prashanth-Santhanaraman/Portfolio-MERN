@@ -25,6 +25,15 @@ export default function EditTop3Projects() {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
 
+  // Mode toggle: "select" (new flow) vs "legacy" (old flow)
+  const [mode, setMode] = useState("select");
+  const [allProjects, setAllProjects] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [isLoadingAll, setIsLoadingAll] = useState(false);
+  const [selectionPassword, setSelectionPassword] = useState("");
+  const [showSelectionPassword, setShowSelectionPassword] = useState(false);
+  const [isSavingSelection, setIsSavingSelection] = useState(false);
+
   // form state
   const [title, setTitle] = useState("");
   const [shortDescription, setShortDescription] = useState("");
@@ -37,7 +46,69 @@ export default function EditTop3Projects() {
 
   useEffect(() => {
     fetchProjects();
+    fetchAllProjectsAndSelection();
   }, []);
+
+  const fetchAllProjectsAndSelection = () => {
+    setIsLoadingAll(true);
+    Promise.all([
+      axios.get(`${import.meta.env.VITE_BACKENDLINK}/getAllProjects`),
+      axios.get(`${import.meta.env.VITE_BACKENDLINK}/getTop3Projects`),
+    ])
+      .then(([allRes, top3Res]) => {
+        const loadedAll = allRes.data.projects || [];
+        setAllProjects(loadedAll);
+        const existingIds = (top3Res.data.selectedIds || []).map((id) => id.toString());
+        // Keep only IDs that still exist in allProjects (handles deleted projects gracefully)
+        const validIds = existingIds.filter((id) =>
+          loadedAll.some((p) => p._id.toString() === id)
+        );
+        setSelectedIds(validIds);
+        setIsLoadingAll(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setIsLoadingAll(false);
+        toast.error("Failed to load projects for selection.");
+      });
+  };
+
+  const toggleProjectSelection = (projectId) => {
+    const idStr = projectId.toString();
+    setSelectedIds((prev) => {
+      if (prev.includes(idStr)) {
+        return prev.filter((id) => id !== idStr);
+      }
+      if (prev.length >= 3) {
+        toast.error("You can select up to 3 projects.");
+        return prev;
+      }
+      return [...prev, idStr];
+    });
+  };
+
+  const handleSaveSelection = (e) => {
+    e.preventDefault();
+    if (!selectionPassword) {
+      toast.error("Please enter the admin password.");
+      return;
+    }
+    setIsSavingSelection(true);
+    axios
+      .put(`${import.meta.env.VITE_BACKENDLINK}/updateTop3Selection`, {
+        projectIds: selectedIds,
+        password: selectionPassword,
+      })
+      .then((res) => {
+        toast.success(res.data.message || "Top 3 projects selection updated!");
+        setSelectionPassword("");
+        fetchProjects();
+      })
+      .catch((err) => {
+        toast.error(err.response?.data?.message || err.message);
+      })
+      .finally(() => setIsSavingSelection(false));
+  };
 
   const fetchProjects = () => {
     setIsLoading(true);
@@ -115,18 +186,176 @@ export default function EditTop3Projects() {
           <span>{selectedProject ? "Back to featured selection" : "Back to Dashboard"}</span>
         </button>
 
-        <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <h1 className="font-unbounded text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white mt-1 flex items-center gap-2">
               <span className="text-indigo-600 dark:text-indigo-400">&lt;</span>
-              Edit Top 3 Project
+              {mode === "select" ? "Select Top 3 Projects" : "Edit Top 3 Project"}
               <span className="text-indigo-600 dark:text-indigo-400">/&gt;</span>
             </h1>
           </div>
+
+          {!selectedProject && (
+            <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setMode("select")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  mode === "select"
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                Select from Projects
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("legacy")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  mode === "legacy"
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                Legacy Editor
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Project Selector List */}
-        {!selectedProject && (
+        {/* NEW FLOW: Select up to 3 projects from existing projects */}
+        {mode === "select" && !selectedProject && (
+          <form onSubmit={handleSaveSelection} className="space-y-6">
+            <div className="flex items-center justify-between px-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Click up to 3 projects to feature on Home ({selectedIds.length}/3 selected)
+              </p>
+              {selectedIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds([])}
+                  className="text-xs font-semibold text-rose-500 hover:text-rose-600 transition-colors"
+                >
+                  Clear selection
+                </button>
+              )}
+            </div>
+
+            {isLoadingAll ? (
+              <div className="flex flex-col items-center justify-center py-20 bg-indigo-50/20 dark:bg-indigo-950/10 rounded-2xl border border-indigo-200/40 dark:border-indigo-900/20">
+                <span className="loading loading-spinner loading-md text-indigo-600"></span>
+                <p className="text-xs text-slate-400 mt-2">Loading projects...</p>
+              </div>
+            ) : allProjects.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-16 bg-indigo-50/20 dark:bg-indigo-950/10 rounded-2xl border border-indigo-200/40 dark:border-indigo-900/20">
+                <FaFolderOpen className="text-3xl text-slate-300 dark:text-slate-700 mb-2" />
+                <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+                  No published projects found.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {allProjects.map((project) => {
+                  const selIdx = selectedIds.indexOf(project._id.toString());
+                  const isSelected = selIdx !== -1;
+                  return (
+                    <div
+                      key={project._id}
+                      onClick={() => toggleProjectSelection(project._id)}
+                      className={`group flex items-center justify-between p-3.5 md:p-4 rounded-2xl border transition-all duration-200 cursor-pointer shadow-sm ${
+                        isSelected
+                          ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 shadow-md"
+                          : "border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 hover:border-indigo-400/60"
+                      }`}
+                    >
+                      <div className="flex items-center gap-4 min-w-0">
+                        <div className="relative shrink-0">
+                          <img
+                            src={getProjectImageUrl(project.imglink)}
+                            alt={project.title}
+                            className="w-16 h-16 md:w-20 md:h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-800"
+                            onError={(e) => {
+                              e.target.src = "https://via.placeholder.com/150?text=No+Img";
+                            }}
+                          />
+                          {isSelected && (
+                            <span className="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-[11px] flex items-center justify-center shadow-md">
+                              #{selIdx + 1}
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <h2 className="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 truncate">
+                            {project.title}
+                          </h2>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                            {project.shortdescription || "No short description provided."}
+                          </p>
+                        </div>
+                      </div>
+                      <div
+                        className={`w-6 h-6 rounded-full flex items-center justify-center border shrink-0 ml-3 transition-colors ${
+                          isSelected
+                            ? "bg-indigo-600 border-indigo-600 text-white"
+                            : "border-slate-300 dark:border-slate-700 text-transparent"
+                        }`}
+                      >
+                        <FaCheck className="text-[10px]" />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Admin Password & Save */}
+            <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                  Admin Password
+                </label>
+                <div className="relative">
+                  <FaLock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+                  <input
+                    type={showSelectionPassword ? "text" : "password"}
+                    value={selectionPassword}
+                    onChange={(e) => setSelectionPassword(e.target.value)}
+                    placeholder="Enter admin password to save selection"
+                    className="w-full pl-9 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowSelectionPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    {showSelectionPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSavingSelection}
+                className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+              >
+                {isSavingSelection ? (
+                  <>
+                    <span className="loading loading-spinner loading-xs"></span>
+                    <span>Saving Selection...</span>
+                  </>
+                ) : (
+                  <>
+                    <FaStar />
+                    <span>Save Top 3 Selection</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* LEGACY FLOW: Project Selector List */}
+        {mode === "legacy" && !selectedProject && (
           <div>
             {isLoading ? (
               <div className="flex flex-col items-center justify-center py-20 bg-indigo-50/20 dark:bg-indigo-950/10 rounded-2xl border border-indigo-200/40 dark:border-indigo-900/20">

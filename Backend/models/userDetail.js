@@ -69,6 +69,11 @@ const userSchema = mongoose.Schema({
   blogs: [blogSchema],
   projects: [projectSchema],
   top3projects: [projectSchema],
+  selectedTop3ProjectIds: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+    },
+  ],
   password: {
     type: String,
   },
