@@ -53,7 +53,7 @@ export default function EditTop3Projects() {
     setIsLoadingAll(true);
     Promise.all([
       axios.get(`${import.meta.env.VITE_BACKENDLINK}/getAllProjects`),
-      axios.get(`${import.meta.env.VITE_BACKENDLINK}/getTop3Projects`),
+      axios.get(`${import.meta.env.VITE_BACKENDLINK}/getTop3Projects?includeIds=true`),
     ])
       .then(([allRes, top3Res]) => {
         const loadedAll = allRes.data.projects || [];
@@ -113,7 +113,7 @@ export default function EditTop3Projects() {
   const fetchProjects = () => {
     setIsLoading(true);
     axios
-      .get(`${import.meta.env.VITE_BACKENDLINK}/getTop3Projects`)
+      .get(`${import.meta.env.VITE_BACKENDLINK}/getTop3Projects?includeIds=true`)
       .then((res) => {
         setProjects(res.data.projects || []);
         setIsLoading(false);

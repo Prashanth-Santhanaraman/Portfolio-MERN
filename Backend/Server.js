@@ -151,9 +151,15 @@ app.get("/blogs", async (req, res) => {
     const safePage   = Math.min(page, totalPages);
     const start      = (safePage - 1) * limit;
     const paginated  = allBlogs.slice(start, start + limit);
+    const responseBlogs = includeDrafts === "true" ? paginated : paginated.map((b) => {
+      const obj = b.toObject ? b.toObject() : { ...b };
+      delete obj._id;
+      delete obj.id;
+      return obj;
+    });
 
     return res.status(200).json({
-      blogs: paginated,
+      blogs: responseBlogs,
       currentPage: safePage,
       totalPages,
       total,
@@ -203,9 +209,20 @@ app.get("/projects", async (req, res) => {
         ? allProjects[allProjects.length - 1]
         : null;
 
+    const stripIds = (doc) => {
+      if (!doc) return doc;
+      const obj = doc.toObject ? doc.toObject() : { ...doc };
+      delete obj._id;
+      delete obj.id;
+      return obj;
+    };
+
+    const responseProjects = includeDrafts === "true" ? paginated : paginated.map(stripIds);
+    const responseFeatured = includeDrafts === "true" ? featuredProject : stripIds(featuredProject);
+
     return res.status(200).json({
-      projects: paginated,
-      featuredProject,
+      projects: responseProjects,
+      featuredProject: responseFeatured,
       currentPage: safePage,
       totalPages,
       total,
@@ -366,6 +383,15 @@ app.get("/getTop3Projects", async (req, res) => {
       });
     }
 
+    const includeIds = req.query.includeIds === "true";
+    const stripIds = (doc) => {
+      if (!doc) return doc;
+      const obj = doc.toObject ? doc.toObject() : { ...doc };
+      delete obj._id;
+      delete obj.id;
+      return obj;
+    };
+
     const selectedIds = userDetail.selectedTop3ProjectIds || [];
     if (selectedIds.length > 0 && Array.isArray(userDetail.projects)) {
       const resolvedProjects = selectedIds
@@ -378,16 +404,17 @@ app.get("/getTop3Projects", async (req, res) => {
 
       if (resolvedProjects.length > 0) {
         return res.status(200).json({
-          projects: resolvedProjects,
-          selectedIds,
+          projects: includeIds ? resolvedProjects : resolvedProjects.map(stripIds),
+          ...(includeIds ? { selectedIds } : {}),
           source: "selected",
         });
       }
     }
 
+    const legacyProjects = userDetail.top3projects || [];
     return res.status(200).json({
-      projects: userDetail.top3projects || [],
-      selectedIds,
+      projects: includeIds ? legacyProjects : legacyProjects.map(stripIds),
+      ...(includeIds ? { selectedIds } : {}),
       source: "legacy",
     });
   } catch (error) {
@@ -787,6 +814,8 @@ app.get("/blog/post/:id", async (req, res) => {
 
     // blogNumber matching the 1-based index on Blogs page
     blogData.blogNumber = blogIndex + 1;
+    delete blogData._id;
+    delete blogData.id;
 
     res.status(200).json(blogData);
   } catch (error) {
@@ -821,6 +850,8 @@ app.get("/project/post/:id", async (req, res) => {
 
       // projectNumber matching the 1-based index on Projects page
       projectData.projectNumber = projectIndex + 1;
+      delete projectData._id;
+      delete projectData.id;
 
       return res.status(200).json(projectData);
     }
@@ -837,6 +868,8 @@ app.get("/project/post/:id", async (req, res) => {
         ? legacyProject.toObject()
         : { ...legacyProject };
       projectData.projectNumber = null;
+      delete projectData._id;
+      delete projectData.id;
       return res.status(200).json(projectData);
     }
 

@@ -388,7 +388,7 @@ export default function Blogs() {
 
               return (
                 <div
-                  key={blog._id}
+                  key={blog._id || blog.slug || blog.title || idx}
                   className="group relative rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm hover:shadow-xl hover:shadow-blue-500/10 hover:border-blue-500/40 dark:hover:border-blue-500/40 transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between overflow-hidden"
                 >
                   <div>

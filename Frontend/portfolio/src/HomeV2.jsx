@@ -350,7 +350,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {topProjects.map((project, idx) => (
               <article
-                key={project._id}
+                key={project._id || project.slug || project.title || idx}
                 className="group flex flex-col rounded-3xl bg-white dark:bg-black border-2 border-black dark:border-white overflow-hidden transition-transform duration-300 hover:-translate-y-1"
               >
                 <div className="relative h-48 sm:h-52 overflow-hidden border-b-2 border-black dark:border-white bg-neutral-100 dark:bg-neutral-900">
