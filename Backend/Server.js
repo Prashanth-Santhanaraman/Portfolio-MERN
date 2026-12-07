@@ -798,10 +798,7 @@ app.get("/blog/post/:id", async (req, res) => {
 
     const publicBlogs = user.blogs.filter((b) => b.status !== "draft");
     const blogIndex = publicBlogs.findIndex(
-      (b) =>
-        b.slug === id ||
-        generateSlug(b.title) === id ||
-        b._id.toString() === id
+      (b) => b.slug === id || generateSlug(b.title) === id
     );
 
     if (blogIndex === -1) {
@@ -837,10 +834,7 @@ app.get("/project/post/:id", async (req, res) => {
 
     const publicProjects = (user.projects || []).filter((p) => p.status !== "draft");
     const projectIndex = publicProjects.findIndex(
-      (p) =>
-        p.slug === id ||
-        generateSlug(p.title) === id ||
-        p._id.toString() === id
+      (p) => p.slug === id || generateSlug(p.title) === id
     );
 
     if (projectIndex !== -1) {
@@ -858,10 +852,7 @@ app.get("/project/post/:id", async (req, res) => {
 
     // Fallback: check legacy top3projects
     const legacyProject = (user.top3projects || []).find(
-      (p) =>
-        p.slug === id ||
-        generateSlug(p.title) === id ||
-        p._id.toString() === id
+      (p) => p.slug === id || generateSlug(p.title) === id
     );
     if (legacyProject) {
       const projectData = legacyProject.toObject
