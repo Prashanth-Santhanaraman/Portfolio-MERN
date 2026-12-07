@@ -233,9 +233,11 @@ app.post("/newBlog", async (req, res) => {
       return res.status(400).json({ message: "Password is wrong !" });
     }
 
+    const publishedAt = blogStatus === "production" ? new Date() : null;
+
     const updatedBlog = await userModel.findByIdAndUpdate(
       `${process.env.MONGODBPROFILEID}`,
-      { $push: { blogs: { title, shortdescription, description, imglink, status: blogStatus } } },
+      { $push: { blogs: { title, shortdescription, description, imglink, status: blogStatus, publishedAt } } },
       { new: true }
     );
 
@@ -543,6 +545,11 @@ app.put("/editBlog/:id", async (req, res) => {
     const passwordCheck = await bcrypt.compare(password, userDetail._doc.password);
     if (!passwordCheck) {
       return res.status(401).json({ message: "Password is wrong !" });
+    }
+
+    const existingBlog = userDetail.blogs?.find((b) => b._id.toString() === id);
+    if (status === "production" && existingBlog && !existingBlog.publishedAt) {
+      updateFields["blogs.$.publishedAt"] = new Date();
     }
 
     const updated = await userModel.findOneAndUpdate(
@@ -909,9 +916,15 @@ app.patch("/toggleBlogStatus/:id", async (req, res) => {
       return res.status(401).json({ message: "Password is wrong !" });
     }
 
+    const existingBlog = userDetail.blogs?.find((b) => b._id.toString() === id);
+    const updateFields = { "blogs.$.status": status };
+    if (status === "production" && existingBlog && !existingBlog.publishedAt) {
+      updateFields["blogs.$.publishedAt"] = new Date();
+    }
+
     const updated = await userModel.findOneAndUpdate(
       { _id: `${process.env.MONGODBPROFILEID}`, "blogs._id": id },
-      { $set: { "blogs.$.status": status } },
+      { $set: updateFields },
       { new: true }
     );
 

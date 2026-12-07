@@ -101,10 +101,12 @@ export default function Blogs() {
     try {
       const date = new Date(dateStr);
       if (isNaN(date.getTime())) return null;
-      return date.toLocaleDateString("en-US", {
+      return date.toLocaleString("en-US", {
         month: "short",
         day: "numeric",
         year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
       });
     } catch {
       return null;
@@ -301,10 +303,10 @@ export default function Blogs() {
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs">
                       <LuSparkles className="text-[10px]" /> Featured Article
                     </span>
-                    {formatDate(featured.createdAt) && (
+                    {formatDate(featured.publishedAt) && (
                       <span className="inline-flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500 font-medium">
                         <LuCalendar className="text-[11px]" />
-                        {formatDate(featured.createdAt)}
+                        {formatDate(featured.publishedAt)}
                       </span>
                     )}
                   </div>
@@ -381,7 +383,7 @@ export default function Blogs() {
               const blogNumber = gridOffset + idx + 1;
               const formattedNumber = String(blogNumber).padStart(2, "0");
               const readTime = getReadTime(blog);
-              const formattedDate = formatDate(blog.createdAt);
+              const formattedDate = formatDate(blog.publishedAt);
 
               return (
                 <div

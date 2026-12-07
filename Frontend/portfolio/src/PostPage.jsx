@@ -258,6 +258,22 @@ export default function PostPage() {
                 <span>{readingTime} min read</span>
               </span>
 
+              {blog.publishedAt && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
+                  <LuClock className="text-xs text-emerald-500" />
+                  <span>
+                    Published{" "}
+                    {new Date(blog.publishedAt).toLocaleString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </span>
+              )}
+
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60">
                 <LuSparkles className="text-xs text-indigo-500" />
                 <span>Tech Deep Dive</span>

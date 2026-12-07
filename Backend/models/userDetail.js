@@ -25,6 +25,10 @@ const blogSchema = mongoose.Schema({
     enum: ["draft", "production"],
     default: "production",
   },
+  publishedAt: {
+    type: Date,
+    default: null,
+  },
 });
 
 const projectSchema = mongoose.Schema({
