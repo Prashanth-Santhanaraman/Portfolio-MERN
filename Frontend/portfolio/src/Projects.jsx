@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import CoverImage from "./components/CoverImage";
+import { getPostSlug } from "./utils/slugify";
 import getProjectImageUrl from "./utils/projectImage";
 import {
   LuFolderGit2,
@@ -292,7 +293,7 @@ export default function Projects() {
                   </div>
 
                   <Link
-                    to={`/projects/post/${featured._id}`}
+                    to={`/projects/posts/${getPostSlug(featured)}`}
                     state={{ projectNumber: total }}
                     className="block group/title"
                   >
@@ -309,7 +310,7 @@ export default function Projects() {
                 {/* Actions */}
                 <div className="flex flex-wrap items-center gap-3 pt-6 mt-6 border-t border-slate-100 dark:border-slate-800/80">
                   <Link
-                    to={`/projects/post/${featured._id}`}
+                    to={`/projects/posts/${getPostSlug(featured)}`}
                     state={{ projectNumber: total }}
                     className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-950 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-slate-950/10 dark:shadow-blue-600/20 hover:-translate-y-0.5 transition-all duration-200"
                   >
@@ -416,7 +417,7 @@ export default function Projects() {
                     {/* Content Body */}
                     <div className="p-5 sm:p-6 space-y-2.5">
                       <Link
-                        to={`/projects/post/${project._id}`}
+                        to={`/projects/posts/${getPostSlug(project)}`}
                         state={{ projectNumber }}
                         className="block focus:outline-none"
                       >
@@ -434,7 +435,7 @@ export default function Projects() {
                   {/* Card Footer */}
                   <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
                     <Link
-                      to={`/projects/post/${project._id}`}
+                      to={`/projects/posts/${getPostSlug(project)}`}
                       state={{ projectNumber }}
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors"
                     >

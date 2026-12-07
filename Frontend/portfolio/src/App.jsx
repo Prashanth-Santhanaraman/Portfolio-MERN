@@ -39,8 +39,10 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/home-v2" element={<HomeV2 />} />
           <Route path="/projects" element={<Projects />} />
+          <Route path="/projects/posts/:id" element={<ProjectPostPage />} />
           <Route path="/projects/post/:id" element={<ProjectPostPage />} />
           <Route path="/blogs" element={<Blogs />} />
+          <Route path="/blogs/posts/:id" element={<PostPage />} />
           <Route path="/blogs/post/:id" element={<PostPage />} />
           
           {/* Legacy /admin routes (100% active and untouched) */}

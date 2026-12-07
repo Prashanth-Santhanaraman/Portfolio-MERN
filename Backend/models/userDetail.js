@@ -5,6 +5,10 @@ const blogSchema = mongoose.Schema({
     type: String,
     required: true,
   },
+  slug: {
+    type: String,
+    trim: true,
+  },
   shortdescription: {
     type: String,
     required: true,
@@ -35,6 +39,10 @@ const projectSchema = mongoose.Schema({
   title: {
     type: String,
     required: true,
+  },
+  slug: {
+    type: String,
+    trim: true,
   },
   shortdescription: {
     type: String,

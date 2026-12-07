@@ -5,6 +5,7 @@ import axios from "axios";
 import profileImg from "./images/prashanth_1.jpg";
 import CoverImage from "./components/CoverImage";
 import getProjectImageUrl from "./utils/projectImage";
+import { getPostSlug } from "./utils/slugify";
 import {
   FaLinkedin,
   FaGithub,
@@ -394,9 +395,9 @@ export default function Home() {
                       <span>Live demo</span>
                       <FaExternalLinkAlt className="text-[10px]" />
                     </a>
-                    {project._id && (
+                    {(project.slug || project.title || project._id) && (
                       <Link
-                        to={`/projects/post/${project._id}`}
+                        to={`/projects/posts/${getPostSlug(project)}`}
                         className={`py-2.5 px-4 rounded-full border border-black dark:border-white text-sm font-semibold transition-colors hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black ${focusRing}`}
                         title="Read case study"
                       >

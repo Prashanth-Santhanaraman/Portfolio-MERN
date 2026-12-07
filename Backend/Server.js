@@ -96,6 +96,35 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
+function generateSlug(title) {
+  const slug = String(title || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return slug || "post";
+}
+
+function ensureUniqueSlug(baseSlug, existingItems = [], excludeId = null) {
+  let candidate = baseSlug;
+  let counter = 2;
+  const hasConflict = (slugToCheck) =>
+    existingItems.some(
+      (item) =>
+        item &&
+        (!excludeId || item._id.toString() !== excludeId.toString()) &&
+        (item.slug || generateSlug(item.title)) === slugToCheck
+    );
+
+  while (hasConflict(candidate)) {
+    candidate = `${baseSlug}-${counter}`;
+    counter += 1;
+  }
+  return candidate;
+}
+
 app.get("/", (req, res) => {
   res.send("Welcome to PRASHANTH portfolio backend");
 });
@@ -234,10 +263,11 @@ app.post("/newBlog", async (req, res) => {
     }
 
     const publishedAt = blogStatus === "production" ? new Date() : null;
+    const slug = ensureUniqueSlug(generateSlug(title), userDetail?.blogs || []);
 
     const updatedBlog = await userModel.findByIdAndUpdate(
       `${process.env.MONGODBPROFILEID}`,
-      { $push: { blogs: { title, shortdescription, description, imglink, status: blogStatus, publishedAt } } },
+      { $push: { blogs: { title, slug, shortdescription, description, imglink, status: blogStatus, publishedAt } } },
       { new: true }
     );
 
@@ -287,9 +317,11 @@ app.post("/newProject", uploadProjectImage.single("image"), async (req, res) => 
     const { status } = req.body;
     const projectStatus = status === "draft" ? "draft" : "production";
     const projectId = new mongoose.Types.ObjectId();
+    const slug = ensureUniqueSlug(generateSlug(title), userDetail?.projects || []);
     const project = {
       _id: projectId,
       title,
+      slug,
       shortdescription,
       description,
       websitelink,
@@ -551,6 +583,11 @@ app.put("/editBlog/:id", async (req, res) => {
     if (status === "production" && existingBlog && !existingBlog.publishedAt) {
       updateFields["blogs.$.publishedAt"] = new Date();
     }
+    updateFields["blogs.$.slug"] = ensureUniqueSlug(
+      generateSlug(title),
+      userDetail.blogs || [],
+      id
+    );
 
     const updated = await userModel.findOneAndUpdate(
       { _id: `${process.env.MONGODBPROFILEID}`, "blogs._id": id },
@@ -640,8 +677,14 @@ app.put("/editProject/:id", async (req, res) => {
     }
 
     const { status } = req.body;
+    const slug = ensureUniqueSlug(
+      generateSlug(title),
+      userDetail.projects || [],
+      id
+    );
     const updateFields = {
       "projects.$.title": title,
+      "projects.$.slug": slug,
       "projects.$.shortdescription": shortdescription,
       "projects.$.description": description,
       "projects.$.websitelink": websitelink,
@@ -727,7 +770,12 @@ app.get("/blog/post/:id", async (req, res) => {
     }
 
     const publicBlogs = user.blogs.filter((b) => b.status !== "draft");
-    const blogIndex = publicBlogs.findIndex((b) => b._id.toString() === id);
+    const blogIndex = publicBlogs.findIndex(
+      (b) =>
+        b.slug === id ||
+        generateSlug(b.title) === id ||
+        b._id.toString() === id
+    );
 
     if (blogIndex === -1) {
       return res.status(404).json({ message: "Blog not found" });
@@ -759,7 +807,12 @@ app.get("/project/post/:id", async (req, res) => {
     }
 
     const publicProjects = (user.projects || []).filter((p) => p.status !== "draft");
-    const projectIndex = publicProjects.findIndex((p) => p._id.toString() === id);
+    const projectIndex = publicProjects.findIndex(
+      (p) =>
+        p.slug === id ||
+        generateSlug(p.title) === id ||
+        p._id.toString() === id
+    );
 
     if (projectIndex !== -1) {
       const projectData = publicProjects[projectIndex].toObject
@@ -774,7 +827,10 @@ app.get("/project/post/:id", async (req, res) => {
 
     // Fallback: check legacy top3projects
     const legacyProject = (user.top3projects || []).find(
-      (p) => p._id.toString() === id
+      (p) =>
+        p.slug === id ||
+        generateSlug(p.title) === id ||
+        p._id.toString() === id
     );
     if (legacyProject) {
       const projectData = legacyProject.toObject
