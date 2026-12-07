@@ -26,6 +26,7 @@ import { AdminAuthProvider } from "./context/AdminAuthContext";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import AdminLogin from "./AdminLogin";
 import AdminV2Dashboard from "./AdminV2Dashboard";
+import MongoDBDataViewer from "./MongoDBDataViewer";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -133,6 +134,14 @@ function App() {
             element={
               <AdminProtectedRoute>
                 <DeleteProject />
+              </AdminProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin-v2/mongodb-data"
+            element={
+              <AdminProtectedRoute>
+                <MongoDBDataViewer />
               </AdminProtectedRoute>
             }
           />

@@ -158,11 +158,11 @@ export default function AdminLogin() {
               </div>
             </form>
 
-            {/* Footer */}
+            {/* Footer
             <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2 text-[11px] text-slate-400 dark:text-slate-500">
               <FaShieldAlt className="text-emerald-500/80 text-xs shrink-0" />
               <span>Protected by bcrypt encryption &amp; JWT sessions</span>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

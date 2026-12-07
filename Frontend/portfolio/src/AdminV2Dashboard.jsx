@@ -12,6 +12,7 @@ import {
   FaArrowRight,
   FaExternalLinkAlt,
   FaExclamationTriangle,
+  FaDatabase,
 } from "react-icons/fa";
 import { useAdminAuth } from "./context/AdminAuthContext";
 
@@ -65,6 +66,14 @@ export default function AdminV2Dashboard() {
       path: "/admin-v2/projectsettings",
       accent: "cyan",
     },
+    {
+      title: "MongoDB Data",
+      description: "Inspect all collections & documents in MongoDB",
+      badge: "Database",
+      icon: FaDatabase,
+      path: "/admin-v2/mongodb-data",
+      accent: "emerald",
+    },
   ];
 
   const accentStyles = {
@@ -92,6 +101,11 @@ export default function AdminV2Dashboard() {
       iconBg: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20",
       badge: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/20",
       hoverBorder: "hover:border-cyan-400/60 dark:hover:border-cyan-500/50",
+    },
+    emerald: {
+      iconBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+      badge: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+      hoverBorder: "hover:border-emerald-400/60 dark:hover:border-emerald-500/50",
     },
   };
 

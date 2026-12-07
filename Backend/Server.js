@@ -1025,6 +1025,61 @@ app.get("/api/admin/verify", verifyAdminToken, (req, res) => {
   });
 });
 
+// Admin-only: Fetch all collections and documents from MongoDB
+app.get("/api/admin/mongodb-data", verifyAdminToken, async (req, res) => {
+  try {
+    const db = mongoose.connection.db;
+    if (!db) {
+      return res.status(503).json({ success: false, message: "Database not connected." });
+    }
+
+    const collectionsInfo = await db.listCollections().toArray();
+    const collections = await Promise.all(
+      collectionsInfo.map(async (col) => {
+        const docs = await db.collection(col.name).find({}).toArray();
+        const sanitizedDocs = docs.map((doc) => {
+          const clone = { ...doc };
+          if (clone.password) {
+            clone.password = "[REDACTED]";
+          }
+          if (Array.isArray(clone.projects)) {
+            clone.projects = clone.projects.map((p) => {
+              if (p && p.imageData) {
+                return { ...p, imageData: "[Binary Buffer]" };
+              }
+              return p;
+            });
+          }
+          if (Array.isArray(clone.top3projects)) {
+            clone.top3projects = clone.top3projects.map((p) => {
+              if (p && p.imageData) {
+                return { ...p, imageData: "[Binary Buffer]" };
+              }
+              return p;
+            });
+          }
+          return clone;
+        });
+
+        return {
+          name: col.name,
+          count: sanitizedDocs.length,
+          documents: sanitizedDocs,
+        };
+      })
+    );
+
+    return res.status(200).json({
+      success: true,
+      database: db.databaseName,
+      collections,
+    });
+  } catch (error) {
+    console.error("MongoDB Data Fetch Error:", error);
+    return res.status(500).json({ success: false, message: "Failed to fetch MongoDB data." });
+  }
+});
+
 mongoose
   .connect(`${process.env.MONGODBURI}`)
   .then(() => {
