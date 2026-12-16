@@ -19,6 +19,14 @@ import { useNavigate, useLocation } from "react-router-dom";
 import RichTextEditor from "./components/RichTextEditor";
 import CoverImage from "./components/CoverImage";
 
+function toLocalDateTimeInput(dateVal) {
+  if (!dateVal) return "";
+  const d = new Date(dateVal);
+  if (isNaN(d.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export default function EditBlog() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -38,6 +46,7 @@ export default function EditBlog() {
   const [description, setDescription] = useState("");
   const [imageLink, setImageLink] = useState("");
   const [status, setStatus] = useState("production");
+  const [publishedAt, setPublishedAt] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -82,6 +91,7 @@ export default function EditBlog() {
     setDescription(blog.description || "");
     setImageLink(blog.imglink || "");
     setStatus(blog.status || "production");
+    setPublishedAt(toLocalDateTimeInput(blog.publishedAt));
     setPassword("");
     setActiveTab("edit");
   };
@@ -93,6 +103,7 @@ export default function EditBlog() {
     setDescription("");
     setImageLink("");
     setStatus("production");
+    setPublishedAt("");
     setPassword("");
     setActiveTab("edit");
   };
@@ -111,6 +122,7 @@ export default function EditBlog() {
         description,
         imglink: imageLink,
         status,
+        publishedAt: status === "production" ? (publishedAt ? new Date(publishedAt).toISOString() : null) : null,
         password,
       })
       .then((res) => {
@@ -360,9 +372,24 @@ export default function EditBlog() {
                     <span>Production</span>
                   </button>
                 </div>
+                {status === "production" && (
+                  <div className="pt-1 space-y-1.5">
+                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      Schedule Publish Date (optional)
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={publishedAt}
+                      onChange={(e) => setPublishedAt(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    />
+                  </div>
+                )}
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                   {status === "draft"
                     ? "Hidden from public readers until unlocked."
+                    : publishedAt && new Date(publishedAt) > new Date()
+                    ? `Scheduled to publish on ${new Date(publishedAt).toLocaleString()}.`
                     : "Visible publicly in the main blog feed."}
                 </p>
               </div>

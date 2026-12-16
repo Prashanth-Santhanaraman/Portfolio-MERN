@@ -130,6 +130,12 @@ app.get("/", (req, res) => {
 });
 
 // ── GET /blogs  (paginated) ─────────────────────────────────────────────────
+function isBlogPublished(blog, now = new Date()) {
+  if ((blog.status || "production") !== "production") return false;
+  if (!blog.publishedAt) return true;
+  return new Date(blog.publishedAt) <= now;
+}
+
 app.get("/blogs", async (req, res) => {
   try {
     const page  = Math.max(1, parseInt(req.query.page)  || 1);
@@ -143,7 +149,8 @@ app.get("/blogs", async (req, res) => {
 
     let allBlogs = userData.blogs || [];
     if (includeDrafts !== "true") {
-      allBlogs = allBlogs.filter((b) => b.status !== "draft");
+      const now = new Date();
+      allBlogs = allBlogs.filter((b) => isBlogPublished(b, now));
     }
 
     const total      = allBlogs.length;
@@ -276,7 +283,7 @@ const verifyAdminToken = (req, res, next) => {
 };
 
 app.post("/newBlog", verifyAdminToken, async (req, res) => {
-  let { title, shortdescription, description, imglink, password, status } = req.body;
+  let { title, shortdescription, description, imglink, password, status, publishedAt: reqPublishedAt } = req.body;
   const blogStatus = status === "draft" ? "draft" : "production";
   if (description) description = sanitizeHtml(description, sanitizeOptions);
   if (!title || !shortdescription || !description || !imglink || !password) {
@@ -298,7 +305,11 @@ app.post("/newBlog", verifyAdminToken, async (req, res) => {
       return res.status(400).json({ message: "Password is wrong !" });
     }
 
-    const publishedAt = blogStatus === "production" ? new Date() : null;
+    let publishedAt = null;
+    if (blogStatus === "production") {
+      const parsedDate = reqPublishedAt ? new Date(reqPublishedAt) : null;
+      publishedAt = parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate : new Date();
+    }
     const slug = ensureUniqueSlug(generateSlug(title), userDetail?.blogs || []);
 
     const updatedBlog = await userModel.findByIdAndUpdate(
@@ -594,7 +605,7 @@ app.put("/editTop3Project/:id", verifyAdminToken, async (req, res) => {
 
 app.put("/editBlog/:id", verifyAdminToken, async (req, res) => {
   const { id } = req.params;
-  let { title, shortdescription, description, imglink, password, status } = req.body;
+  let { title, shortdescription, description, imglink, password, status, publishedAt: reqPublishedAt } = req.body;
 
   if (!password) {
     return res.status(400).json({ message: "Password is required !" });
@@ -626,7 +637,16 @@ app.put("/editBlog/:id", verifyAdminToken, async (req, res) => {
     }
 
     const existingBlog = userDetail.blogs?.find((b) => b._id.toString() === id);
-    if (status === "production" && existingBlog && !existingBlog.publishedAt) {
+    if (reqPublishedAt !== undefined) {
+      if (reqPublishedAt === null || reqPublishedAt === "") {
+        updateFields["blogs.$.publishedAt"] = status === "production" ? new Date() : null;
+      } else {
+        const parsedDate = new Date(reqPublishedAt);
+        if (!isNaN(parsedDate.getTime())) {
+          updateFields["blogs.$.publishedAt"] = parsedDate;
+        }
+      }
+    } else if (status === "production" && existingBlog && !existingBlog.publishedAt) {
       updateFields["blogs.$.publishedAt"] = new Date();
     }
     updateFields["blogs.$.slug"] = ensureUniqueSlug(
@@ -815,7 +835,8 @@ app.get("/blog/post/:id", async (req, res) => {
       return res.status(404).json({ message: "Blog not found" });
     }
 
-    const publicBlogs = user.blogs.filter((b) => b.status !== "draft");
+    const now = new Date();
+    const publicBlogs = user.blogs.filter((b) => isBlogPublished(b, now));
     const blogIndex = publicBlogs.findIndex(
       (b) => b.slug === id || generateSlug(b.title) === id
     );

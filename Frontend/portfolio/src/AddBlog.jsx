@@ -28,6 +28,7 @@ export default function AddBlog() {
   const [description, setDescription] = useState("");
   const [imageLink, setImageLink] = useState("");
   const [status, setStatus] = useState("draft"); // 'draft' or 'production'
+  const [publishedAt, setPublishedAt] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState("edit"); // 'edit' or 'preview'
@@ -47,6 +48,7 @@ export default function AddBlog() {
         description,
         imglink: imageLink,
         status,
+        publishedAt: status === "production" && publishedAt ? new Date(publishedAt).toISOString() : undefined,
         password,
       })
       .then(() => {
@@ -60,6 +62,7 @@ export default function AddBlog() {
         setDescription("");
         setImageLink("");
         setStatus("draft");
+        setPublishedAt("");
         setPassword("");
         setActiveTab("edit");
       })
@@ -234,9 +237,25 @@ export default function AddBlog() {
                   </button>
                 </div>
 
+                {status === "production" && (
+                  <div className="pt-1 space-y-1.5">
+                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      Schedule Publish Date (optional)
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={publishedAt}
+                      onChange={(e) => setPublishedAt(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    />
+                  </div>
+                )}
+
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                   {status === "draft"
                     ? "Hidden from public readers on the Blogs page."
+                    : publishedAt && new Date(publishedAt) > new Date()
+                    ? `Scheduled to publish on ${new Date(publishedAt).toLocaleString()}.`
                     : "Published and immediately visible to all visitors."}
                 </p>
               </div>
