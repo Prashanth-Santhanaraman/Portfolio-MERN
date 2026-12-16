@@ -256,7 +256,26 @@ app.get("/getAllProjects" , async (req, res) => {
   }
 })
 
-app.post("/newBlog", async (req, res) => {
+const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || "prashanth_portfolio_admin_super_secret_jwt_key_2026";
+
+// Auth Middleware: protects all Admin & write endpoints
+const verifyAdminToken = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ success: false, message: "Unauthorized: No token provided" });
+  }
+
+  const token = authHeader.split(" ")[1];
+  try {
+    const decoded = jwt.verify(token, ADMIN_JWT_SECRET);
+    req.adminUser = decoded;
+    next();
+  } catch (err) {
+    return res.status(401).json({ success: false, message: "Unauthorized: Token invalid or expired" });
+  }
+};
+
+app.post("/newBlog", verifyAdminToken, async (req, res) => {
   let { title, shortdescription, description, imglink, password, status } = req.body;
   const blogStatus = status === "draft" ? "draft" : "production";
   if (description) description = sanitizeHtml(description, sanitizeOptions);
@@ -302,7 +321,7 @@ app.post("/newBlog", async (req, res) => {
   }
 });
 
-app.post("/newProject", uploadProjectImage.single("image"), async (req, res) => {
+app.post("/newProject", verifyAdminToken, uploadProjectImage.single("image"), async (req, res) => {
   let {
     title,
     shortdescription,
@@ -426,7 +445,7 @@ app.get("/getTop3Projects", async (req, res) => {
   }
 });
 
-app.put("/updateTop3Selection", async (req, res) => {
+app.put("/updateTop3Selection", verifyAdminToken, async (req, res) => {
   const { projectIds, password } = req.body;
 
   if (!password) {
@@ -471,7 +490,7 @@ app.put("/updateTop3Selection", async (req, res) => {
   }
 });
 
-app.post("/newTop3Projects", async (req, res) => {
+app.post("/newTop3Projects", verifyAdminToken, async (req, res) => {
   let {
     title,
     shortdescription,
@@ -525,7 +544,7 @@ app.post("/newTop3Projects", async (req, res) => {
   }
 });
 
-app.put("/editTop3Project/:id", async (req, res) => {
+app.put("/editTop3Project/:id", verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   let { title, shortdescription, description, websitelink, imglink, password } = req.body;
 
@@ -573,7 +592,7 @@ app.put("/editTop3Project/:id", async (req, res) => {
   }
 });
 
-app.put("/editBlog/:id", async (req, res) => {
+app.put("/editBlog/:id", verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   let { title, shortdescription, description, imglink, password, status } = req.body;
 
@@ -635,7 +654,7 @@ app.put("/editBlog/:id", async (req, res) => {
   }
 });
 
-app.delete("/deleteBlog/:id", async (req, res) => {
+app.delete("/deleteBlog/:id", verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   const { password } = req.body;
 
@@ -666,7 +685,7 @@ app.delete("/deleteBlog/:id", async (req, res) => {
   }
 });
 
-app.put("/editProject/:id", async (req, res) => {
+app.put("/editProject/:id", verifyAdminToken, async (req, res) => {
   try {
     const { id } = req.params;
     let { title, shortdescription, description, websitelink, imglink, password } = req.body;
@@ -748,7 +767,7 @@ app.put("/editProject/:id", async (req, res) => {
   }
 });
 
-app.delete("/deleteProject/:id", async (req, res) => {
+app.delete("/deleteProject/:id", verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   const { password } = req.body;
 
@@ -936,7 +955,7 @@ app.post("/verifyAdminPassword", async (req, res) => {
 // Quick toggle status between draft & production
 
 // Quick toggle project status between draft & production
-app.patch("/toggleProjectStatus/:id", async (req, res) => {
+app.patch("/toggleProjectStatus/:id", verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   const { password, status } = req.body;
 
@@ -976,7 +995,7 @@ app.patch("/toggleProjectStatus/:id", async (req, res) => {
   }
 });
 
-app.patch("/toggleBlogStatus/:id", async (req, res) => {
+app.patch("/toggleBlogStatus/:id", verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   const { password, status } = req.body;
 
@@ -1024,24 +1043,6 @@ app.patch("/toggleBlogStatus/:id", async (req, res) => {
 
 
 // ── ADMIN V2 AUTH & PROTECTED ENDPOINTS ──────────────────────────────────────
-const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || "prashanth_portfolio_admin_super_secret_jwt_key_2026";
-
-// Auth Middleware: protects all new Admin endpoints
-const verifyAdminToken = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ success: false, message: "Unauthorized: No token provided" });
-  }
-
-  const token = authHeader.split(" ")[1];
-  try {
-    const decoded = jwt.verify(token, ADMIN_JWT_SECRET);
-    req.adminUser = decoded;
-    next();
-  } catch (err) {
-    return res.status(401).json({ success: false, message: "Unauthorized: Token invalid or expired" });
-  }
-};
 
 // Admin Login Route: checks username and password using bcrypt
 app.post("/api/admin/login", async (req, res) => {
