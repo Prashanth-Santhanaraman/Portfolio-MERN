@@ -10,13 +10,16 @@ import {
   LuMoon,
   LuMenu,
   LuX,
+  LuSearch,
 } from "react-icons/lu";
+import CommandPalette from "./components/CommandPalette";
 
 export default function Navbar() {
   const location = useLocation();
   const currentPath = location.pathname;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [theme, setTheme] = useState(() => {
     if (typeof window !== "undefined") {
@@ -43,6 +46,18 @@ export default function Navbar() {
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
+
+  // Global Ctrl+K / Cmd+K shortcut for Command Palette
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   // Scroll detection for dynamic header styling
   useEffect(() => {
@@ -148,8 +163,22 @@ export default function Navbar() {
             </ul>
           </div>
 
-          {/* ── Right Actions: Theme Toggle, Resume & Mobile Menu ── */}
+          {/* ── Right Actions: Command Palette, Theme Toggle, Resume & Mobile Menu ── */}
           <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Command Palette Trigger */}
+            <button
+              onClick={() => setCommandPaletteOpen(true)}
+              type="button"
+              className="inline-flex items-center gap-2 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 border border-slate-200/60 dark:border-slate-700/60 transition-all duration-200 focus:outline-none"
+              aria-label="Open command palette (Ctrl+K)"
+              title="Command Palette (Ctrl+K / ⌘K)"
+            >
+              <LuSearch className="w-3.5 h-3.5" />
+              <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700/80">
+                ⌘+K
+              </kbd>
+            </button>
+
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
@@ -241,6 +270,13 @@ export default function Navbar() {
           </div>
         )}
       </nav>
+
+      <CommandPalette
+        isOpen={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+        theme={theme}
+        toggleTheme={toggleTheme}
+      />
     </header>
   );
 }
