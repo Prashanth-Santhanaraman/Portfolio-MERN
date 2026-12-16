@@ -27,6 +27,7 @@ import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import AdminLogin from "./AdminLogin";
 import AdminV2Dashboard from "./AdminV2Dashboard";
 import MongoDBDataViewer from "./MongoDBDataViewer";
+import RouteTitleManager from "./components/RouteTitleManager";
 
 function App() {
   const [count, setCount] = useState(0);
@@ -34,6 +35,7 @@ function App() {
   return (
     <AdminAuthProvider>
       <Router>
+        <RouteTitleManager />
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />

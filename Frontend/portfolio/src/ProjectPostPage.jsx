@@ -3,6 +3,7 @@ import { useParams, Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import CoverImage from "./components/CoverImage";
 import getProjectImageUrl from "./utils/projectImage";
+import useDocumentTitle, { formatPageTitle } from "./hooks/useDocumentTitle";
 import {
   LuArrowLeft,
   LuArrowUp,
@@ -35,6 +36,7 @@ export default function ProjectPostPage() {
   useEffect(() => {
     window.scrollTo(0, 0);
     setIsLoading(true);
+    setPostInfo(null);
 
     axios
       .get(`${import.meta.env.VITE_BACKENDLINK}/project/post/${id}`)
@@ -44,9 +46,18 @@ export default function ProjectPostPage() {
       })
       .catch((err) => {
         console.error(err);
+        setPostInfo(null);
         setIsLoading(false);
       });
   }, [id]);
+
+  useDocumentTitle(
+    isLoading
+      ? formatPageTitle("Project")
+      : postInfo?.title
+      ? formatPageTitle(postInfo.title)
+      : formatPageTitle("Project Not Found")
+  );
 
   // Reading progress bar & scroll-to-top visibility
   useEffect(() => {
