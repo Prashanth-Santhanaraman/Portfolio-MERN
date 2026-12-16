@@ -1,7 +1,9 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import CoverImage from "./components/CoverImage";
+import TableOfContents from "./components/TableOfContents";
+import { extractTableOfContents } from "./utils/toc";
 import {
   LuArrowLeft,
   LuArrowUp,
@@ -12,7 +14,8 @@ import {
   LuBookOpen,
   LuFolderGit2,
   LuCopy,
-  LuHeart,
+  LuListTree,
+  LuX,
 } from "react-icons/lu";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 
@@ -22,6 +25,8 @@ export default function PostPage() {
   const [readProgress, setReadProgress] = useState(0);
   const [copied, setCopied] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [activeHeadingId, setActiveHeadingId] = useState("");
+  const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const { id } = useParams();
   const location = useLocation();
 
@@ -58,6 +63,70 @@ export default function PostPage() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Extract hierarchical Table of Contents and inject heading IDs
+  const { htmlWithIds, tocTree, flatItems } = useMemo(
+    () => extractTableOfContents(postInfo?.description || ""),
+    [postInfo?.description]
+  );
+
+  // Scroll-spy for active TOC heading
+  useEffect(() => {
+    if (isLoading || flatItems.length === 0) {
+      setActiveHeadingId("");
+      return;
+    }
+
+    const updateActiveHeading = () => {
+      const offset = 135;
+      let currentId = flatItems[0].id;
+
+      for (const item of flatItems) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= offset) {
+          currentId = item.id;
+        } else {
+          break;
+        }
+      }
+
+      setActiveHeadingId(currentId);
+    };
+
+    updateActiveHeading();
+    window.addEventListener("scroll", updateActiveHeading, { passive: true });
+    return () => window.removeEventListener("scroll", updateActiveHeading);
+  }, [isLoading, flatItems]);
+
+  // Scroll to URL hash target if present after content loads
+  useEffect(() => {
+    if (isLoading || !postInfo) return;
+    const hash = window.location.hash?.slice(1);
+    if (!hash) return;
+
+    const decodedId = decodeURIComponent(hash);
+    const timer = setTimeout(() => {
+      const el = document.getElementById(decodedId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        setActiveHeadingId(decodedId);
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [isLoading, postInfo]);
+
+  const handleTocNavigate = useCallback((headingId) => {
+    const el = document.getElementById(headingId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setActiveHeadingId(headingId);
+      window.history.replaceState(null, "", `#${encodeURIComponent(headingId)}`);
+    }
+    setMobileTocOpen(false);
   }, []);
 
   // Calculate estimated reading time from HTML content
@@ -191,7 +260,11 @@ export default function PostPage() {
         <div className="absolute top-10 left-1/4 -translate-x-1/2 w-96 h-96 bg-blue-500/10 dark:bg-blue-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
         <div className="absolute top-48 right-1/4 w-80 h-80 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
-        <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28">
+        <article
+          className={`mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 ${
+            tocTree.length > 0 ? "max-w-6xl" : "max-w-4xl"
+          }`}
+        >
 
           {/* ──────────────────────────────────────────────────────── */}
           {/* ── TOP ACTION BAR & NAVIGATION ────────────────────────── */}
@@ -357,35 +430,73 @@ export default function PostPage() {
           )}
 
           {/* ──────────────────────────────────────────────────────── */}
-          {/* ── SECTION SEPARATOR ─────────────────────────────────── */}
+          {/* ── MOBILE / TABLET INLINE TABLE OF CONTENTS ────────────── */}
           {/* ──────────────────────────────────────────────────────── */}
-          <div className="flex items-center gap-4 my-8">
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-800 to-transparent" />
-            <span className="text-[11px] font-unbounded font-semibold text-slate-400 dark:text-slate-500 tracking-widest uppercase flex items-center gap-1.5">
-              <LuBookOpen className="text-xs" />
-              <span>Article Content</span>
-            </span>
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-800 to-transparent" />
-          </div>
+          {tocTree.length > 0 && (
+            <div className="lg:hidden">
+              <TableOfContents
+                tocTree={tocTree}
+                totalCount={flatItems.length}
+                activeId={activeHeadingId}
+                onNavigate={handleTocNavigate}
+                variant="inline"
+                defaultExpanded={true}
+              />
+            </div>
+          )}
 
           {/* ──────────────────────────────────────────────────────── */}
-          {/* ── ARTICLE PROSE CONTENT ──────────────────────────────── */}
+          {/* ── ARTICLE + STICKY TOC GRID ─────────────────────────── */}
           {/* ──────────────────────────────────────────────────────── */}
           <div
-            className="prose prose-slate dark:prose-invert max-w-none 
-              prose-headings:font-unbounded prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-950 dark:prose-headings:text-white
-              prose-h1:text-2xl sm:prose-h1:text-3xl prose-h1:mt-8 prose-h1:mb-4
-              prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-3
-              prose-h3:text-lg sm:prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-2
-              prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-p:leading-relaxed prose-p:text-base sm:prose-p:text-lg
-              prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:font-medium hover:prose-a:underline
-              prose-ul:text-slate-700 dark:prose-ul:text-slate-300 prose-li:my-1.5
-              prose-blockquote:border-l-4 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50/50 dark:prose-blockquote:bg-slate-900/60 prose-blockquote:py-2 prose-blockquote:px-5 prose-blockquote:rounded-r-xl prose-blockquote:italic
-              prose-code:text-blue-600 dark:prose-code:text-blue-300 prose-code:bg-slate-100 dark:prose-code:bg-slate-800/80 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none
-              prose-pre:bg-slate-950 prose-pre:text-slate-200 prose-pre:border prose-pre:border-slate-800 prose-pre:rounded-2xl
-              prose-img:rounded-2xl prose-img:border prose-img:border-slate-200 dark:prose-img:border-slate-800 prose-img:shadow-lg"
-            dangerouslySetInnerHTML={{ __html: postInfo.description }}
-          />
+            className={
+              tocTree.length > 0
+                ? "lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-10 items-start"
+                : ""
+            }
+          >
+            <div className="min-w-0">
+              {/* ── SECTION SEPARATOR ── */}
+              <div className="flex items-center gap-4 mb-8">
+                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-800 to-transparent" />
+                <span className="text-[11px] font-unbounded font-semibold text-slate-400 dark:text-slate-500 tracking-widest uppercase flex items-center gap-1.5">
+                  <LuBookOpen className="text-xs" />
+                  <span>Article Content</span>
+                </span>
+                <div className="flex-1 h-px bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-800 to-transparent" />
+              </div>
+
+              {/* ── ARTICLE PROSE CONTENT ── */}
+              <div
+                className="prose prose-slate dark:prose-invert max-w-none 
+                  prose-headings:font-unbounded prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-950 dark:prose-headings:text-white
+                  prose-h1:text-2xl sm:prose-h1:text-3xl prose-h1:mt-8 prose-h1:mb-4
+                  prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-3
+                  prose-h3:text-lg sm:prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-2
+                  prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-p:leading-relaxed prose-p:text-base sm:prose-p:text-lg
+                  prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:font-medium hover:prose-a:underline
+                  prose-ul:text-slate-700 dark:prose-ul:text-slate-300 prose-li:my-1.5
+                  prose-blockquote:border-l-4 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50/50 dark:prose-blockquote:bg-slate-900/60 prose-blockquote:py-2 prose-blockquote:px-5 prose-blockquote:rounded-r-xl prose-blockquote:italic
+                  prose-code:text-blue-600 dark:prose-code:text-blue-300 prose-code:bg-slate-100 dark:prose-code:bg-slate-800/80 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none
+                  prose-pre:bg-slate-950 prose-pre:text-slate-200 prose-pre:border prose-pre:border-slate-800 prose-pre:rounded-2xl
+                  prose-img:rounded-2xl prose-img:border prose-img:border-slate-200 dark:prose-img:border-slate-800 prose-img:shadow-lg"
+                dangerouslySetInnerHTML={{ __html: htmlWithIds }}
+              />
+            </div>
+
+            {/* ── DESKTOP STICKY TABLE OF CONTENTS SIDEBAR ── */}
+            {tocTree.length > 0 && (
+              <aside className="hidden lg:block lg:sticky lg:top-24">
+                <TableOfContents
+                  tocTree={tocTree}
+                  totalCount={flatItems.length}
+                  activeId={activeHeadingId}
+                  onNavigate={handleTocNavigate}
+                  variant="sidebar"
+                />
+              </aside>
+            )}
+          </div>
 
           {/* ──────────────────────────────────────────────────────── */}
           {/* ── ARTICLE ENGAGEMENT & SHARE FOOTER ──────────────────── */}
@@ -470,6 +581,48 @@ export default function PostPage() {
             </div>
           </footer>
         </article>
+
+        {/* ── Floating Mobile TOC Button + Drawer ── */}
+        {showScrollTop && tocTree.length > 0 && (
+          <button
+            onClick={() => setMobileTocOpen(true)}
+            aria-label="Open table of contents"
+            className="lg:hidden fixed bottom-6 left-6 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-800/90 shadow-xl shadow-slate-900/10 backdrop-blur-md hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 z-40 text-xs font-semibold"
+          >
+            <LuListTree className="text-base text-blue-500" />
+            <span>Contents</span>
+          </button>
+        )}
+
+        {mobileTocOpen && tocTree.length > 0 && (
+          <div
+            className="lg:hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4"
+            onClick={() => setMobileTocOpen(false)}
+          >
+            <div
+              className="w-full max-w-md max-h-[80vh] flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex justify-end mb-2">
+                <button
+                  type="button"
+                  onClick={() => setMobileTocOpen(false)}
+                  aria-label="Close table of contents"
+                  className="p-2 rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-md"
+                >
+                  <LuX className="w-4 h-4" />
+                </button>
+              </div>
+              <TableOfContents
+                tocTree={tocTree}
+                totalCount={flatItems.length}
+                activeId={activeHeadingId}
+                onNavigate={handleTocNavigate}
+                variant="sidebar"
+              />
+            </div>
+          </div>
+        )}
 
         {/* ── Floating Scroll to Top Button ── */}
         {showScrollTop && (
