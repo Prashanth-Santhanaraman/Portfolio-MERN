@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import profileImg from "./images/prashanth_1.jpg";
 import CoverImage from "./components/CoverImage";
+import ScrollSpyNav from "./components/ScrollSpyNav";
 import getProjectImageUrl from "./utils/projectImage";
 import { getPostSlug } from "./utils/slugify";
 import {
@@ -114,6 +115,13 @@ const certs = [...rawCerts].sort(
   (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
 );
 
+const HOME_SECTIONS = [
+  { id: "about", label: "About", shortLabel: "About" },
+  { id: "projects", label: "Projects", shortLabel: "Projects" },
+  { id: "skills", label: "Skills", shortLabel: "Skills" },
+  { id: "certifications", label: "Certifications", shortLabel: "Certs" },
+];
+
 export default function Home() {
   const [topProjects, setTopProjects] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -133,17 +141,30 @@ export default function Home() {
       });
   }, []);
 
+  useEffect(() => {
+    const hash = window.location.hash?.slice(1);
+    if (!hash) return;
+    const target = document.getElementById(hash);
+    if (target) {
+      setTimeout(() => {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    }
+  }, []);
+
   const filteredCerts =
     activeCertFilter === "All"
       ? certs
       : certs.filter((c) => c.category === activeCertFilter || c.issuer === activeCertFilter);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-16 md:space-y-24 font-inter text-slate-800 dark:text-slate-100 overflow-x-hidden animate-fade-in-up">
+    <>
+      <ScrollSpyNav sections={HOME_SECTIONS} />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-16 md:space-y-24 font-inter text-slate-800 dark:text-slate-100 overflow-x-hidden animate-fade-in-up">
       {/* ────────────────────────────────────────────────────────── */}
       {/* ── SECTION 1: HERO ─────────────────────────────────────── */}
       {/* ────────────────────────────────────────────────────────── */}
-      <section className="relative pt-4 pb-6 md:py-8">
+      <section id="about" className="relative pt-4 pb-6 md:py-8 scroll-mt-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
 
           {/* ── LEFT: Introduction & Bio (7 cols on lg, 2nd on mobile) ── */}
@@ -290,7 +311,7 @@ export default function Home() {
       {/* ────────────────────────────────────────────────────────── */}
       {/* ── SECTION 2: TOP PROJECTS SHOWCASE (BENTO STYLE) ─────── */}
       {/* ────────────────────────────────────────────────────────── */}
-      <section className="space-y-6">
+      <section id="projects" className="space-y-6 scroll-mt-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-slate-200/80 dark:border-slate-800/80">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase mb-1">
@@ -412,7 +433,7 @@ export default function Home() {
       {/* ────────────────────────────────────────────────────────── */}
       {/* ── SECTION 3: SKILLS & TOOLKIT BENTO ───────────────────── */}
       {/* ────────────────────────────────────────────────────────── */}
-      <section className="space-y-6">
+      <section id="skills" className="space-y-6 scroll-mt-24">
         <div className="pb-2 border-b border-slate-200/80 dark:border-slate-800/80">
           <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase mb-1">
             <LuCode className="text-sm" />
@@ -543,7 +564,7 @@ export default function Home() {
       {/* ────────────────────────────────────────────────────────── */}
       {/* ── SECTION 4: CERTIFICATIONS & CREDENTIALS ────────────── */}
       {/* ────────────────────────────────────────────────────────── */}
-      <section className="space-y-6">
+      <section id="certifications" className="space-y-6 scroll-mt-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-slate-200/80 dark:border-slate-800/80">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-amber-600 dark:text-amber-400 uppercase mb-1">
@@ -741,5 +762,6 @@ export default function Home() {
         </div>
       </section>
     </div>
+    </>
   );
 }
