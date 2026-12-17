@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
+import { setAdminLogoutHandler } from "../utils/adminAxios";
 
 const AdminAuthContext = createContext(null);
 
@@ -59,6 +60,11 @@ export function AdminAuthProvider({ children }) {
     localStorage.removeItem("admin_v2_token");
     localStorage.removeItem("admin_v2_user");
   };
+
+  useEffect(() => {
+    setAdminLogoutHandler(logout);
+    return () => setAdminLogoutHandler(null);
+  }, []);
 
   return (
     <AdminAuthContext.Provider

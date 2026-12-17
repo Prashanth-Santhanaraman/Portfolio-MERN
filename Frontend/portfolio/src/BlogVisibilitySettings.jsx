@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import axios from "axios";
+import axios from "./utils/adminAxios";
 import { Toaster, toast } from "react-hot-toast";
 import {
   FaArrowLeft,
