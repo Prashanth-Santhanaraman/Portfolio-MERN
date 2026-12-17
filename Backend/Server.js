@@ -32,7 +32,7 @@ const sanitizeOptions = {
     'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'img', 's', 'del', 'sup', 'sub', 'hr'
   ],
   allowedSchemesByTag: {
-    img: ['http', 'https', 'ftp', 'data'],
+    img: ['http', 'https', 'data'],
   },
   allowedAttributes: {
     'a': [ 'href', 'target', 'rel' ],
@@ -40,9 +40,21 @@ const sanitizeOptions = {
     'table': [ 'width', 'border', 'cellpadding', 'cellspacing' ],
     'td': [ 'colspan', 'rowspan', 'style' ],
     'th': [ 'colspan', 'rowspan', 'style' ],
-    '*': [ 'style', 'class' ]
+    '*': [ 'class' ]
   },
   transformTags: {
+    a: (tagName, attributes) => {
+      if (typeof attributes.target === 'string' && attributes.target.toLowerCase() === '_blank') {
+        return {
+          tagName,
+          attribs: {
+            ...attributes,
+            rel: 'noopener noreferrer',
+          },
+        };
+      }
+      return { tagName, attribs: attributes };
+    },
     img: (tagName, attributes) => {
       const { src, ...safeAttributes } = attributes;
       const isAllowedInlineImage = typeof src === 'string'
@@ -57,6 +69,21 @@ const sanitizeOptions = {
     },
   },
 };
+
+function isValidSafeUrl(value, { allowProjectImage = false } = {}) {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (allowProjectImage && trimmed.startsWith("/project-image/")) {
+    return !trimmed.startsWith("//");
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
@@ -320,6 +347,9 @@ app.post("/newBlog", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   if (!title || !shortdescription || !description || !imglink || !password) {
     return res.status(404).json({ message: "Please fill all details !" });
   }
+  if (!isValidSafeUrl(imglink, { allowProjectImage: true })) {
+    return res.status(400).json({ message: "Invalid image URL scheme. Use http(s) or /project-image/." });
+  }
   if (!password) {
     return res.status(404).json({ message: "Password is missing !" });
   }
@@ -377,6 +407,12 @@ app.post("/newProject", strictAuthLimiter, verifyAdminToken, uploadProjectImage.
 
   if (!password) {
     return res.status(404).json({ message: "Password is missing !" });
+  }
+  if (websitelink && !isValidSafeUrl(websitelink)) {
+    return res.status(400).json({ message: "Invalid website URL scheme. Use http(s)." });
+  }
+  if (!req.file && imglink && !isValidSafeUrl(imglink, { allowProjectImage: true })) {
+    return res.status(400).json({ message: "Invalid image URL scheme. Use http(s) or /project-image/." });
   }
 
   try {
@@ -547,6 +583,12 @@ app.post("/newTop3Projects", strictAuthLimiter, verifyAdminToken, async (req, re
   if (!password) {
     return res.status(404).json({ message: "Password is missing !" });
   }
+  if (websitelink && !isValidSafeUrl(websitelink)) {
+    return res.status(400).json({ message: "Invalid website URL scheme. Use http(s)." });
+  }
+  if (imglink && !isValidSafeUrl(imglink, { allowProjectImage: true })) {
+    return res.status(400).json({ message: "Invalid image URL scheme. Use http(s) or /project-image/." });
+  }
 
   try {
     const userDetail = await userModel
@@ -596,6 +638,12 @@ app.put("/editTop3Project/:id", strictAuthLimiter, verifyAdminToken, async (req,
   if (!title || !description || !websitelink || !imglink) {
     return res.status(400).json({ message: "Please fill all required fields !" });
   }
+  if (!isValidSafeUrl(websitelink)) {
+    return res.status(400).json({ message: "Invalid website URL scheme. Use http(s)." });
+  }
+  if (!isValidSafeUrl(imglink, { allowProjectImage: true })) {
+    return res.status(400).json({ message: "Invalid image URL scheme. Use http(s) or /project-image/." });
+  }
 
   if (description) description = sanitizeHtml(description, sanitizeOptions);
 
@@ -643,6 +691,9 @@ app.put("/editBlog/:id", strictAuthLimiter, verifyAdminToken, async (req, res) =
   }
   if (!title || !shortdescription || !description || !imglink) {
     return res.status(400).json({ message: "Please fill all fields !" });
+  }
+  if (!isValidSafeUrl(imglink, { allowProjectImage: true })) {
+    return res.status(400).json({ message: "Invalid image URL scheme. Use http(s) or /project-image/." });
   }
 
   if (description) description = sanitizeHtml(description, sanitizeOptions);
@@ -747,6 +798,12 @@ app.put("/editProject/:id", strictAuthLimiter, verifyAdminToken, async (req, res
     }
     if (!title || !description || !websitelink || !imglink) {
       return res.status(400).json({ message: "Please fill all required fields !" });
+    }
+    if (!isValidSafeUrl(websitelink)) {
+      return res.status(400).json({ message: "Invalid website URL scheme. Use http(s)." });
+    }
+    if (!isValidSafeUrl(imglink, { allowProjectImage: true })) {
+      return res.status(400).json({ message: "Invalid image URL scheme. Use http(s) or /project-image/." });
     }
 
     // 2. Sanitize Description
