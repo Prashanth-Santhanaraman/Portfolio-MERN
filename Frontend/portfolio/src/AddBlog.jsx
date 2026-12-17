@@ -1,4 +1,5 @@
 import { useState } from "react";
+import DOMPurify from "dompurify";
 import axios from "./utils/adminAxios";
 import { Toaster, toast } from "react-hot-toast";
 import {
@@ -396,7 +397,7 @@ export default function AddBlog() {
 
               <div className="prose dark:prose-invert max-w-none text-slate-800 dark:text-slate-200">
                 {description ? (
-                  <div dangerouslySetInnerHTML={{ __html: description }} />
+                  <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(description) }} />
                 ) : (
                   <p className="text-slate-400 italic text-sm">Article content is empty.</p>
                 )}

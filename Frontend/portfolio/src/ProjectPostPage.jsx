@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import DOMPurify from "dompurify";
 import { useParams, Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import CoverImage from "./components/CoverImage";
@@ -375,7 +376,7 @@ export default function ProjectPostPage() {
               prose-code:text-blue-600 dark:prose-code:text-blue-300 prose-code:bg-slate-100 dark:prose-code:bg-slate-800/80 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none
               prose-pre:bg-slate-950 prose-pre:text-slate-200 prose-pre:border prose-pre:border-slate-800 prose-pre:rounded-2xl
               prose-img:rounded-2xl prose-img:border prose-img:border-slate-200 dark:prose-img:border-slate-800 prose-img:shadow-lg"
-            dangerouslySetInnerHTML={{ __html: postInfo.description }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(postInfo.description) }}
           />
 
           {/* ──────────────────────────────────────────────────────── */}
