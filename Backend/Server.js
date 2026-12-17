@@ -1,4 +1,5 @@
 const express = require("express");
+const rateLimit = require("express-rate-limit");
 const app = express();
 const userModel = require("./models/userDetail");
 const mongoose = require("mongoose");
@@ -58,6 +59,25 @@ const sanitizeOptions = {
 
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ limit: '5mb', extended: true }));
+
+// General rate limiter for all routes
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many requests, please try again later." },
+});
+app.use(generalLimiter);
+
+// Strict rate limiter for login and password-verified routes
+const strictAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many authentication attempts. Please try again in 15 minutes." },
+});
 
 const allowedOrigins = [
   process.env.CLIENT_URL, // e.g. production domain when deployed
@@ -289,7 +309,7 @@ app.get("/getAllProjects", verifyAdminToken, async (req, res) => {
   }
 })
 
-app.post("/newBlog", verifyAdminToken, async (req, res) => {
+app.post("/newBlog", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   let { title, shortdescription, description, imglink, password, status, publishedAt: reqPublishedAt } = req.body;
   const blogStatus = status === "draft" ? "draft" : "production";
   if (description) description = sanitizeHtml(description, sanitizeOptions);
@@ -339,7 +359,7 @@ app.post("/newBlog", verifyAdminToken, async (req, res) => {
   }
 });
 
-app.post("/newProject", verifyAdminToken, uploadProjectImage.single("image"), async (req, res) => {
+app.post("/newProject", strictAuthLimiter, verifyAdminToken, uploadProjectImage.single("image"), async (req, res) => {
   let {
     title,
     shortdescription,
@@ -463,7 +483,7 @@ app.get("/getTop3Projects", async (req, res) => {
   }
 });
 
-app.put("/updateTop3Selection", verifyAdminToken, async (req, res) => {
+app.put("/updateTop3Selection", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { projectIds, password } = req.body;
 
   if (!password) {
@@ -508,7 +528,7 @@ app.put("/updateTop3Selection", verifyAdminToken, async (req, res) => {
   }
 });
 
-app.post("/newTop3Projects", verifyAdminToken, async (req, res) => {
+app.post("/newTop3Projects", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   let {
     title,
     shortdescription,
@@ -562,7 +582,7 @@ app.post("/newTop3Projects", verifyAdminToken, async (req, res) => {
   }
 });
 
-app.put("/editTop3Project/:id", verifyAdminToken, async (req, res) => {
+app.put("/editTop3Project/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   let { title, shortdescription, description, websitelink, imglink, password } = req.body;
 
@@ -610,7 +630,7 @@ app.put("/editTop3Project/:id", verifyAdminToken, async (req, res) => {
   }
 });
 
-app.put("/editBlog/:id", verifyAdminToken, async (req, res) => {
+app.put("/editBlog/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   let { title, shortdescription, description, imglink, password, status, publishedAt: reqPublishedAt } = req.body;
 
@@ -681,7 +701,7 @@ app.put("/editBlog/:id", verifyAdminToken, async (req, res) => {
   }
 });
 
-app.delete("/deleteBlog/:id", verifyAdminToken, async (req, res) => {
+app.delete("/deleteBlog/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   const { password } = req.body;
 
@@ -712,7 +732,7 @@ app.delete("/deleteBlog/:id", verifyAdminToken, async (req, res) => {
   }
 });
 
-app.put("/editProject/:id", verifyAdminToken, async (req, res) => {
+app.put("/editProject/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   try {
     const { id } = req.params;
     let { title, shortdescription, description, websitelink, imglink, password } = req.body;
@@ -794,7 +814,7 @@ app.put("/editProject/:id", verifyAdminToken, async (req, res) => {
   }
 });
 
-app.delete("/deleteProject/:id", verifyAdminToken, async (req, res) => {
+app.delete("/deleteProject/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   const { password } = req.body;
 
@@ -956,34 +976,10 @@ app.use((error, req, res, next) => {
 });
 
 
-// Route to verify admin password for unlocking draft view & settings
-app.post("/verifyAdminPassword", async (req, res) => {
-  const { password } = req.body;
-  if (!password) {
-    return res.status(400).json({ message: "Password is required !" });
-  }
-  try {
-    const userDetail = await userModel
-      .findOne({ _id: `${process.env.MONGODBPROFILEID}` })
-      .select("+password");
-    if (!userDetail) {
-      return res.status(404).json({ message: "Profile not found !" });
-    }
-    const passwordCheck = await bcrypt.compare(password, userDetail.password || userDetail._doc?.password);
-    if (!passwordCheck) {
-      return res.status(401).json({ success: false, message: "Password is wrong !" });
-    }
-    return res.status(200).json({ success: true, message: "Password verified successfully !" });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ message: "Server error" });
-  }
-});
-
 // Quick toggle status between draft & production
 
 // Quick toggle project status between draft & production
-app.patch("/toggleProjectStatus/:id", verifyAdminToken, async (req, res) => {
+app.patch("/toggleProjectStatus/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   const { password, status } = req.body;
 
@@ -1023,7 +1019,7 @@ app.patch("/toggleProjectStatus/:id", verifyAdminToken, async (req, res) => {
   }
 });
 
-app.patch("/toggleBlogStatus/:id", verifyAdminToken, async (req, res) => {
+app.patch("/toggleBlogStatus/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
   const { password, status } = req.body;
 
@@ -1073,7 +1069,7 @@ app.patch("/toggleBlogStatus/:id", verifyAdminToken, async (req, res) => {
 // ── ADMIN V2 AUTH & PROTECTED ENDPOINTS ──────────────────────────────────────
 
 // Admin Login Route: checks username and password using bcrypt
-app.post("/api/admin/login", async (req, res) => {
+app.post("/api/admin/login", strictAuthLimiter, async (req, res) => {
   const { username, password } = req.body;
 
   if (!username || !password) {
