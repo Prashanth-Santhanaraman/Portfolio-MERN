@@ -136,7 +136,33 @@ function isBlogPublished(blog, now = new Date()) {
   return new Date(blog.publishedAt) <= now;
 }
 
-app.get("/blogs", async (req, res) => {
+const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || "prashanth_portfolio_admin_super_secret_jwt_key_2026";
+
+// Auth Middleware: protects all Admin & write endpoints
+const verifyAdminToken = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ success: false, message: "Unauthorized: No token provided" });
+  }
+
+  const token = authHeader.split(" ")[1];
+  try {
+    const decoded = jwt.verify(token, ADMIN_JWT_SECRET);
+    req.adminUser = decoded;
+    next();
+  } catch (err) {
+    return res.status(401).json({ success: false, message: "Unauthorized: Token invalid or expired" });
+  }
+};
+
+const requireAdminIfIncludeDrafts = (req, res, next) => {
+  if (req.query.includeDrafts === "true") {
+    return verifyAdminToken(req, res, next);
+  }
+  return next();
+};
+
+app.get("/blogs", requireAdminIfIncludeDrafts, async (req, res) => {
   try {
     const page  = Math.max(1, parseInt(req.query.page)  || 1);
     const limit = Math.max(1, parseInt(req.query.limit) || 6);
@@ -178,7 +204,7 @@ app.get("/blogs", async (req, res) => {
 });
 
 // ── GET /projects  (paginated) ──────────────────────────────────────────────
-app.get("/projects", async (req, res) => {
+app.get("/projects", requireAdminIfIncludeDrafts, async (req, res) => {
   try {
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const limit = Math.max(1, parseInt(req.query.limit) || 6);
@@ -242,7 +268,7 @@ app.get("/projects", async (req, res) => {
     });
   }
 });
-app.get("/getAllProjects" , async (req, res) => {
+app.get("/getAllProjects", verifyAdminToken, async (req, res) => {
   try {
     const userData = await userModel.findOne({
       _id: `${process.env.MONGODBPROFILEID}`,
@@ -262,25 +288,6 @@ app.get("/getAllProjects" , async (req, res) => {
     return res.status(500).json({ message: "Server error" });
   }
 })
-
-const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || "prashanth_portfolio_admin_super_secret_jwt_key_2026";
-
-// Auth Middleware: protects all Admin & write endpoints
-const verifyAdminToken = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ success: false, message: "Unauthorized: No token provided" });
-  }
-
-  const token = authHeader.split(" ")[1];
-  try {
-    const decoded = jwt.verify(token, ADMIN_JWT_SECRET);
-    req.adminUser = decoded;
-    next();
-  } catch (err) {
-    return res.status(401).json({ success: false, message: "Unauthorized: Token invalid or expired" });
-  }
-};
 
 app.post("/newBlog", verifyAdminToken, async (req, res) => {
   let { title, shortdescription, description, imglink, password, status, publishedAt: reqPublishedAt } = req.body;
