@@ -144,7 +144,8 @@ app.use(cors({
     return callback(new Error(`CORS blocked for origin: ${origin}`));
   },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true
 }));
 
 function generateSlug(title) {
@@ -188,15 +189,40 @@ function isBlogPublished(blog, now = new Date()) {
 }
 
 const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || "prashanth_portfolio_admin_super_secret_jwt_key_2026";
+const isProduction = process.env.NODE_ENV === "production";
+const ADMIN_COOKIE_NAME = "admin_v2_token";
+const adminCookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "strict" : "lax",
+  maxAge: 24 * 60 * 60 * 1000,
+  path: "/",
+};
+
+function getCookieValue(req, name) {
+  const cookieHeader = req.headers.cookie;
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(";")) {
+    const [rawKey, ...rawVal] = part.trim().split("=");
+    if (rawKey === name) {
+      return decodeURIComponent(rawVal.join("="));
+    }
+  }
+  return null;
+}
 
 // Auth Middleware: protects all Admin & write endpoints
 const verifyAdminToken = (req, res, next) => {
+  const cookieToken = getCookieValue(req, ADMIN_COOKIE_NAME);
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  const bearerToken =
+    authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
+  const token = cookieToken || bearerToken;
+
+  if (!token) {
     return res.status(401).json({ success: false, message: "Unauthorized: No token provided" });
   }
 
-  const token = authHeader.split(" ")[1];
   try {
     const decoded = jwt.verify(token, ADMIN_JWT_SECRET);
     req.adminUser = decoded;
@@ -1197,16 +1223,28 @@ app.post("/api/admin/login", strictAuthLimiter, async (req, res) => {
       { expiresIn: "24h" }
     );
 
+    res.cookie(ADMIN_COOKIE_NAME, token, adminCookieOptions);
+
     return res.status(200).json({
       success: true,
       message: "Login successful!",
-      token,
       username: configuredUsername
     });
   } catch (error) {
     console.error("Admin Login Error:", error);
     return res.status(500).json({ success: false, message: "Server error during login." });
   }
+});
+
+// Admin Logout Route: clears the HttpOnly session cookie
+app.post("/api/admin/logout", (req, res) => {
+  res.clearCookie(ADMIN_COOKIE_NAME, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "strict" : "lax",
+    path: "/",
+  });
+  return res.status(200).json({ success: true, message: "Logged out." });
 });
 
 // Admin Verify Token: checks if current saved token is still valid

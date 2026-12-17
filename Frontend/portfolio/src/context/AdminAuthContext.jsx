@@ -5,60 +5,65 @@ import { setAdminLogoutHandler } from "../utils/adminAxios";
 const AdminAuthContext = createContext(null);
 
 export function AdminAuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem("admin_v2_token") || null);
   const [adminUser, setAdminUser] = useState(() => {
-    const saved = localStorage.getItem("admin_v2_user");
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem("admin_v2_user");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      localStorage.removeItem("admin_v2_user");
+      return null;
+    }
   });
   const [isValidating, setIsValidating] = useState(true);
 
-  // Validate token on mount
-  useEffect(() => {
-    if (!token) {
-      setIsValidating(false);
-      return;
-    }
+  const clearLocalAuth = () => {
+    setAdminUser(null);
+    localStorage.removeItem("admin_v2_user");
+  };
 
+  // Validate session cookie on mount
+  useEffect(() => {
     axios
       .get(`${import.meta.env.VITE_BACKENDLINK}/api/admin/verify`, {
-        headers: { Authorization: `Bearer ${token}` }
+        withCredentials: true,
       })
       .then((res) => {
         if (res.data.success) {
           setAdminUser(res.data.user);
+          localStorage.setItem("admin_v2_user", JSON.stringify(res.data.user));
         } else {
-          logout();
+          clearLocalAuth();
         }
       })
       .catch(() => {
-        logout();
+        clearLocalAuth();
       })
       .finally(() => {
         setIsValidating(false);
       });
-  }, [token]);
+  }, []);
 
   const login = async (username, password) => {
-    const res = await axios.post(`${import.meta.env.VITE_BACKENDLINK}/api/admin/login`, {
-      username,
-      password,
-    });
+    const res = await axios.post(
+      `${import.meta.env.VITE_BACKENDLINK}/api/admin/login`,
+      { username, password },
+      { withCredentials: true }
+    );
 
-    if (res.data.success && res.data.token) {
-      setToken(res.data.token);
-      setAdminUser({ username: res.data.username });
-      localStorage.setItem("admin_v2_token", res.data.token);
-      localStorage.setItem("admin_v2_user", JSON.stringify({ username: res.data.username }));
+    if (res.data.success) {
+      const user = { username: res.data.username };
+      setAdminUser(user);
+      localStorage.setItem("admin_v2_user", JSON.stringify(user));
       return res.data;
     }
     throw new Error(res.data.message || "Login failed");
   };
 
   const logout = () => {
-    setToken(null);
-    setAdminUser(null);
-    localStorage.removeItem("admin_v2_token");
-    localStorage.removeItem("admin_v2_user");
+    clearLocalAuth();
+    axios
+      .post(`${import.meta.env.VITE_BACKENDLINK}/api/admin/logout`, {}, { withCredentials: true })
+      .catch(() => {});
   };
 
   useEffect(() => {
@@ -69,9 +74,8 @@ export function AdminAuthProvider({ children }) {
   return (
     <AdminAuthContext.Provider
       value={{
-        token,
         adminUser,
-        isAuthenticated: !!token,
+        isAuthenticated: !!adminUser,
         isValidating,
         login,
         logout,
