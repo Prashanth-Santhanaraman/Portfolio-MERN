@@ -630,6 +630,9 @@ app.post("/newTop3Projects", strictAuthLimiter, verifyAdminToken, async (req, re
 
 app.put("/editTop3Project/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "Invalid ID format." });
+  }
   let { title, shortdescription, description, websitelink, imglink, password } = req.body;
 
   if (!password) {
@@ -684,6 +687,9 @@ app.put("/editTop3Project/:id", strictAuthLimiter, verifyAdminToken, async (req,
 
 app.put("/editBlog/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "Invalid ID format." });
+  }
   let { title, shortdescription, description, imglink, password, status, publishedAt: reqPublishedAt } = req.body;
 
   if (!password) {
@@ -758,6 +764,9 @@ app.put("/editBlog/:id", strictAuthLimiter, verifyAdminToken, async (req, res) =
 
 app.delete("/deleteBlog/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "Invalid ID format." });
+  }
   const { password } = req.body;
 
   if (!password) {
@@ -790,6 +799,9 @@ app.delete("/deleteBlog/:id", strictAuthLimiter, verifyAdminToken, async (req, r
 app.put("/editProject/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid ID format." });
+    }
     let { title, shortdescription, description, websitelink, imglink, password } = req.body;
 
     // 1. Input Validations
@@ -870,13 +882,15 @@ app.put("/editProject/:id", strictAuthLimiter, verifyAdminToken, async (req, res
     console.error("Error in /editProject/:id route:", error);
     return res.status(500).json({
       message: "Error updating project. Check the server logs.",
-      error: error.message,
     });
   }
 });
 
 app.delete("/deleteProject/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "Invalid ID format." });
+  }
   const { password } = req.body;
 
   if (!password) {
@@ -944,7 +958,8 @@ app.get("/blog/post/:id", async (req, res) => {
 
     res.status(200).json(blogData);
   } catch (error) {
-    res.status(500).json({ message: "Server Error", error });
+    console.error("Error in /blog/post/:id route:", error);
+    res.status(500).json({ message: "Server Error" });
   }
 });
 
@@ -994,12 +1009,16 @@ app.get("/project/post/:id", async (req, res) => {
 
     return res.status(404).json({ message: "Project not found" });
   } catch (error) {
-    res.status(500).json({ message: "Server Error", error });
+    console.error("Error in /project/post/:id route:", error);
+    res.status(500).json({ message: "Server Error" });
   }
 });
 
 app.get("/project-image/:id", async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: "Invalid ID format." });
+    }
     const user = await userModel
       .findOne(
         {
@@ -1016,6 +1035,7 @@ app.get("/project-image/:id", async (req, res) => {
     }
 
     res.set("Cache-Control", "public, max-age=86400");
+    res.set("X-Content-Type-Options", "nosniff");
     return res.type(project.imageContentType).send(project.imageData);
   } catch (error) {
     console.error("Error fetching project image:", error);
@@ -1042,6 +1062,9 @@ app.use((error, req, res, next) => {
 // Quick toggle project status between draft & production
 app.patch("/toggleProjectStatus/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "Invalid ID format." });
+  }
   const { password, status } = req.body;
 
   if (!password) {
@@ -1082,6 +1105,9 @@ app.patch("/toggleProjectStatus/:id", strictAuthLimiter, verifyAdminToken, async
 
 app.patch("/toggleBlogStatus/:id", strictAuthLimiter, verifyAdminToken, async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "Invalid ID format." });
+  }
   const { password, status } = req.body;
 
   if (!password) {
