@@ -194,7 +194,7 @@ const ADMIN_COOKIE_NAME = "admin_v2_token";
 const adminCookieOptions = {
   httpOnly: true,
   secure: isProduction,
-  sameSite: isProduction ? "strict" : "lax",
+  sameSite: isProduction ? "none" : "lax",
   maxAge: 24 * 60 * 60 * 1000,
   path: "/",
 };
@@ -1241,7 +1241,7 @@ app.post("/api/admin/logout", (req, res) => {
   res.clearCookie(ADMIN_COOKIE_NAME, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? "strict" : "lax",
+    sameSite: isProduction ? "none" : "lax",
     path: "/",
   });
   return res.status(200).json({ success: true, message: "Logged out." });
