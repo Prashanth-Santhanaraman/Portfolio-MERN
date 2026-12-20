@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import DOMPurify from "dompurify";
 import axios from "./utils/adminAxios";
 import { Toaster, toast } from "react-hot-toast";
@@ -9,6 +9,7 @@ import {
   FaEyeSlash,
   FaPlus,
   FaArrowLeft,
+  FaArrowUp,
   FaPen,
   FaCompass,
   FaRegFileAlt,
@@ -17,6 +18,8 @@ import {
 import { useNavigate, useLocation } from "react-router-dom";
 import RichTextEditor from "./components/RichTextEditor";
 import CoverImage from "./components/CoverImage";
+import TableOfContents from "./components/TableOfContents";
+import { extractTableOfContents } from "./utils/toc";
 
 export default function AddBlog() {
   const navigate = useNavigate();
@@ -33,6 +36,56 @@ export default function AddBlog() {
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState("edit"); // 'edit' or 'preview'
+  const [activeHeadingId, setActiveHeadingId] = useState("");
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  // Extract hierarchical Table of Contents and inject heading IDs for live preview
+  const { htmlWithIds, tocTree, flatItems } = useMemo(
+    () => extractTableOfContents(description || ""),
+    [description]
+  );
+
+  // Track scroll position for quick scroll-to-top button and preview TOC scroll-spy
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 260);
+
+      if (activeTab !== "preview" || flatItems.length === 0) return;
+
+      const offset = 135;
+      let currentId = flatItems[0].id;
+
+      for (const item of flatItems) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= offset) {
+          currentId = item.id;
+        } else {
+          break;
+        }
+      }
+
+      setActiveHeadingId(currentId);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [activeTab, flatItems]);
+
+  const handleTocNavigate = useCallback((headingId) => {
+    const el = document.getElementById(headingId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setActiveHeadingId(headingId);
+    }
+  }, []);
+
+  const handleSwitchTab = useCallback((tab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -111,7 +164,7 @@ export default function AddBlog() {
           <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700/80 self-start sm:self-end">
             <button
               type="button"
-              onClick={() => setActiveTab("edit")}
+              onClick={() => handleSwitchTab("edit")}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === "edit"
                   ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
@@ -123,7 +176,7 @@ export default function AddBlog() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("preview")}
+              onClick={() => handleSwitchTab("preview")}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === "preview"
                   ? "bg-emerald-600 text-white shadow-sm"
@@ -353,7 +406,7 @@ export default function AddBlog() {
           </form>
         ) : (
           /* Live Preview Mode */
-          <div className="max-w-4xl mx-auto space-y-6">
+          <div className={`${tocTree.length > 0 ? "max-w-6xl" : "max-w-4xl"} mx-auto space-y-6`}>
             <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <FaCompass className="text-emerald-600 dark:text-emerald-400 text-sm" />
@@ -395,11 +448,48 @@ export default function AddBlog() {
                 </div>
               )}
 
-              <div className="prose dark:prose-invert max-w-none text-slate-800 dark:text-slate-200">
-                {description ? (
-                  <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(description) }} />
-                ) : (
-                  <p className="text-slate-400 italic text-sm">Article content is empty.</p>
+              {/* Mobile / Tablet Inline Table of Contents */}
+              {tocTree.length > 0 && (
+                <div className="lg:hidden">
+                  <TableOfContents
+                    tocTree={tocTree}
+                    totalCount={flatItems.length}
+                    activeId={activeHeadingId}
+                    onNavigate={handleTocNavigate}
+                    variant="inline"
+                    defaultExpanded={true}
+                  />
+                </div>
+              )}
+
+              {/* Article Body + Desktop Sticky TOC Sidebar */}
+              <div
+                className={
+                  tocTree.length > 0
+                    ? "lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8 items-start"
+                    : ""
+                }
+              >
+                <div className="min-w-0">
+                  <div className="prose prose-slate dark:prose-invert max-w-none text-slate-800 dark:text-slate-200 prose-headings:font-unbounded prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-950 dark:prose-headings:text-white">
+                    {description ? (
+                      <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(htmlWithIds) }} />
+                    ) : (
+                      <p className="text-slate-400 italic text-sm">Article content is empty.</p>
+                    )}
+                  </div>
+                </div>
+
+                {tocTree.length > 0 && (
+                  <aside className="hidden lg:block lg:sticky lg:top-24">
+                    <TableOfContents
+                      tocTree={tocTree}
+                      totalCount={flatItems.length}
+                      activeId={activeHeadingId}
+                      onNavigate={handleTocNavigate}
+                      variant="sidebar"
+                    />
+                  </aside>
                 )}
               </div>
             </article>
@@ -407,7 +497,7 @@ export default function AddBlog() {
             <div className="flex justify-end">
               <button
                 type="button"
-                onClick={() => setActiveTab("edit")}
+                onClick={() => handleSwitchTab("edit")}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-all shadow-sm"
               >
                 <FaPen className="text-[10px]" />
@@ -416,6 +506,66 @@ export default function AddBlog() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Floating Mode Switcher Dock */}
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)]">
+        <div className="flex items-center gap-1 p-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xl shadow-slate-900/15 dark:shadow-black/50">
+          <button
+            type="button"
+            onClick={() => handleSwitchTab("edit")}
+            aria-pressed={activeTab === "edit"}
+            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+              activeTab === "edit"
+                ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-md"
+                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80"
+            }`}
+          >
+            <FaPen className="text-[10px]" />
+            <span>Editor</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSwitchTab("preview")}
+            aria-pressed={activeTab === "preview"}
+            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+              activeTab === "preview"
+                ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25"
+                : "text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/50"
+            }`}
+          >
+            <FaEye className="text-xs" />
+            <span>Live Preview</span>
+            {flatItems.length > 0 && (
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
+                  activeTab === "preview"
+                    ? "bg-white/20 text-white"
+                    : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                }`}
+                title={`${flatItems.length} TOC heading${flatItems.length === 1 ? "" : "s"} detected`}
+              >
+                {flatItems.length}
+              </span>
+            )}
+          </button>
+
+          {showScrollTop && (
+            <>
+              <div className="w-px h-5 bg-slate-200 dark:bg-slate-700/80 mx-0.5" />
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                aria-label="Scroll to top"
+                title="Scroll to top"
+                className="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <FaArrowUp className="text-xs" />
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </>
   );
