@@ -212,12 +212,12 @@ button:focus-visible {
 
 /* ── Table styles (Jodit-generated HTML) ── */
 .prose table {
-  width: 100%;
+  width: 100% !important;
+  table-layout: fixed;
   border-collapse: collapse;
   margin: 1.5rem 0;
   font-size: 0.9rem;
-  overflow-x: auto;
-  display: block;
+  display: table;
   border: 2px solid #0f172a;
   border-radius: 0.5rem;
 }
@@ -232,12 +232,14 @@ button:focus-visible {
   text-align: left;
   font-family: "Inter Tight", serif;
   letter-spacing: 0.03em;
+  overflow-wrap: break-word;
 }
 .prose td {
   padding: 0.6rem 1rem;
   border: 1px solid #cbd5e1;
   text-align: left;
   vertical-align: top;
+  overflow-wrap: break-word;
 }
 :is(.dark .prose) table {
   border-color: #334155;
@@ -268,7 +270,8 @@ button:focus-visible {
 /* ── Jodit-specific overrides ── */
 .prose .jodit-wysiwyg table,
 .prose [contenteditable] table {
-  width: 100%;
+  width: 100% !important;
+  table-layout: fixed;
 }
 
 /* ── Image in prose ── */
