@@ -161,14 +161,8 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Block or allow based on allowed origins list
-    // If request is from tools like curl/Postman or same-origin without an origin header
+    // Requests without an Origin header do not need a cross-origin grant.
     if (!origin) {
-      // In production, block direct requests without origin if you want strictness,
-      // or allow them for local development / testing:
-      if (process.env.NODE_ENV === "production") {
-        return callback(new Error("CORS policy: No origin provided is not allowed in production."));
-      }
       return callback(null, true);
     }
 
