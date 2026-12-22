@@ -27,7 +27,8 @@ const uploadProjectImage = multer({
 
 const sanitizeOptions = {
   allowedTags: [ 
-    'h1', 'h2', 'h3', 'p', 'strong', 'em', 'u', 'ol', 'ul', 'li', 
+    'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span', 'mark', 'font',
+    'strong', 'b', 'em', 'i', 'u', 'ol', 'ul', 'li',
     'blockquote', 'pre', 'code', 'a', 'br',
     'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'img', 's', 'del', 'sup', 'sub', 'hr'
   ],
@@ -37,10 +38,44 @@ const sanitizeOptions = {
   allowedAttributes: {
     'a': [ 'href', 'target', 'rel' ],
     'img': [ 'src', 'alt', 'width', 'height' ],
+    'font': [ 'color', 'face', 'size' ],
     'table': [ 'width', 'border', 'cellpadding', 'cellspacing' ],
-    'td': [ 'colspan', 'rowspan', 'style' ],
-    'th': [ 'colspan', 'rowspan', 'style' ],
-    '*': [ 'class' ]
+    'td': [ 'colspan', 'rowspan' ],
+    'th': [ 'colspan', 'rowspan' ],
+    '*': [ 'class', 'style' ]
+  },
+  allowedStyles: {
+    '*': {
+      'color': [
+        /^#[0-9a-f]{3,8}$/i,
+        /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(?:\s*,\s*[\d.]+)?\s*\)$/i,
+        /^hsla?\(\s*\d+\s*,\s*[\d.]+%\s*,\s*[\d.]+%(?:\s*,\s*[\d.]+)?\s*\)$/i,
+        /^[a-z]+$/i,
+      ],
+      'background-color': [
+        /^#[0-9a-f]{3,8}$/i,
+        /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(?:\s*,\s*[\d.]+)?\s*\)$/i,
+        /^hsla?\(\s*\d+\s*,\s*[\d.]+%\s*,\s*[\d.]+%(?:\s*,\s*[\d.]+)?\s*\)$/i,
+        /^[a-z]+$/i,
+      ],
+      'background': [
+        /^#[0-9a-f]{3,8}$/i,
+        /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(?:\s*,\s*[\d.]+)?\s*\)$/i,
+        /^hsla?\(\s*\d+\s*,\s*[\d.]+%\s*,\s*[\d.]+%(?:\s*,\s*[\d.]+)?\s*\)$/i,
+        /^(?:none|transparent|[a-z]+)$/i,
+      ],
+      'font-size': [/^\d+(?:\.\d+)?(?:px|em|rem|%|pt)$/i],
+      'font-family': [/^[a-z0-9\s,"'-]+$/i],
+      'font-weight': [/^(?:normal|bold|bolder|lighter|\d{3})$/i],
+      'font-style': [/^(?:normal|italic|oblique)$/i],
+      'text-align': [/^(?:left|right|center|justify)$/i],
+      'text-decoration': [/^(?:none|underline|line-through|overline)$/i],
+      'line-height': [/^(?:normal|\d+(?:\.\d+)?(?:px|em|rem|%)?)$/i],
+      'margin-left': [/^\d+(?:\.\d+)?(?:px|em|rem|%)$/i],
+      'padding-left': [/^\d+(?:\.\d+)?(?:px|em|rem|%)$/i],
+      'width': [/^\d+(?:\.\d+)?(?:px|em|rem|%)$/i],
+      'height': [/^\d+(?:\.\d+)?(?:px|em|rem|%)$/i],
+    },
   },
   transformTags: {
     a: (tagName, attributes) => {
