@@ -223,7 +223,10 @@ function isBlogPublished(blog, now = new Date()) {
   return new Date(blog.publishedAt) <= now;
 }
 
-const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || "prashanth_portfolio_admin_super_secret_jwt_key_2026";
+const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET;
+if (!ADMIN_JWT_SECRET) {
+  throw new Error("ADMIN_JWT_SECRET environment variable is required");
+}
 const isProduction = process.env.NODE_ENV === "production";
 const ADMIN_COOKIE_NAME = "admin_v2_token";
 const adminCookieOptions = {
