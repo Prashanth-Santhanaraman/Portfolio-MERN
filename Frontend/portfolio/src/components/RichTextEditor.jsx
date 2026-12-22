@@ -15,7 +15,7 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
     },
     buttons: [
       'source', '|',
-      'bold', 'italic', 'underline', 'strikethrough', '|',
+      'bold', 'italic', 'underline', 'strikethrough', 'brush', '|',
       'superscript', 'subscript', '|',
       'ul', 'ol', '|',
       'outdent', 'indent', '|',
