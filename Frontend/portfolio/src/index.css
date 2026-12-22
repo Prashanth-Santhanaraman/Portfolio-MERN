@@ -293,3 +293,30 @@ button:focus-visible {
 /* ── Superscript / Subscript ── */
 .prose sup { @apply text-xs align-super; }
 .prose sub { @apply text-xs align-sub; }
+
+/* ── Inline Word Highlight ── */
+.prose mark {
+  background-color: #fef08a;
+  color: #0f172a;
+  padding: 0.1em 0.3em;
+  border-radius: 0.25rem;
+}
+
+:is(.dark .prose) mark {
+  background-color: rgba(250, 204, 21, 0.25);
+  color: #fef08a;
+}
+
+/* ── Full-Line Highlight ── */
+.prose .highlight-line {
+  background-color: #eff6ff;
+  border-left: 4px solid #3b82f6;
+  padding: 0.65rem 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin: 0.75rem 0;
+}
+
+:is(.dark .prose) .highlight-line {
+  background-color: rgba(59, 130, 246, 0.12);
+  border-left-color: #60a5fa;
+}
