@@ -245,11 +245,7 @@ function getCookieValue(req, name) {
 
 // Auth Middleware: protects all Admin & write endpoints
 const verifyAdminToken = (req, res, next) => {
-  const cookieToken = getCookieValue(req, ADMIN_COOKIE_NAME);
-  const authHeader = req.headers.authorization;
-  const bearerToken =
-    authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
-  const token = cookieToken || bearerToken;
+  const token = getCookieValue(req, ADMIN_COOKIE_NAME);
 
   if (!token) {
     return res.status(401).json({ success: false, message: "Unauthorized: No token provided" });
@@ -1261,7 +1257,6 @@ app.post("/api/admin/login", strictAuthLimiter, async (req, res) => {
       success: true,
       message: "Login successful!",
       username: configuredUsername,
-      token,
     });
   } catch (error) {
     console.error("Admin Login Error:", error);
