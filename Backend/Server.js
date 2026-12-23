@@ -223,10 +223,12 @@ if (!ADMIN_JWT_SECRET) {
 }
 const isProduction = process.env.NODE_ENV === "production";
 const ADMIN_COOKIE_NAME = "admin_v2_token";
+const secureAdminCookie =
+  isProduction || (process.env.CLIENT_URL || "").startsWith("https://");
 const adminCookieOptions = {
   httpOnly: true,
-  secure: isProduction,
-  sameSite: isProduction ? "none" : "lax",
+  secure: secureAdminCookie,
+  sameSite: secureAdminCookie ? "none" : "lax",
   maxAge: 24 * 60 * 60 * 1000,
   path: "/",
 };
@@ -245,11 +247,7 @@ function getCookieValue(req, name) {
 
 // Auth Middleware: protects all Admin & write endpoints
 const verifyAdminToken = (req, res, next) => {
-  const cookieToken = getCookieValue(req, ADMIN_COOKIE_NAME);
-  const authHeader = req.headers.authorization;
-  const bearerToken =
-    authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
-  const token = cookieToken || bearerToken;
+  const token = getCookieValue(req, ADMIN_COOKIE_NAME);
 
   if (!token) {
     return res.status(401).json({ success: false, message: "Unauthorized: No token provided" });
@@ -1261,7 +1259,6 @@ app.post("/api/admin/login", strictAuthLimiter, async (req, res) => {
       success: true,
       message: "Login successful!",
       username: configuredUsername,
-      token,
     });
   } catch (error) {
     console.error("Admin Login Error:", error);
@@ -1273,8 +1270,8 @@ app.post("/api/admin/login", strictAuthLimiter, async (req, res) => {
 app.post("/api/admin/logout", (req, res) => {
   res.clearCookie(ADMIN_COOKIE_NAME, {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
+    secure: adminCookieOptions.secure,
+    sameSite: adminCookieOptions.sameSite,
     path: "/",
   });
   return res.status(200).json({ success: true, message: "Logged out." });
