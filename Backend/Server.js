@@ -223,10 +223,12 @@ if (!ADMIN_JWT_SECRET) {
 }
 const isProduction = process.env.NODE_ENV === "production";
 const ADMIN_COOKIE_NAME = "admin_v2_token";
+const secureAdminCookie =
+  isProduction || (process.env.CLIENT_URL || "").startsWith("https://");
 const adminCookieOptions = {
   httpOnly: true,
-  secure: isProduction,
-  sameSite: isProduction ? "none" : "lax",
+  secure: secureAdminCookie,
+  sameSite: secureAdminCookie ? "none" : "lax",
   maxAge: 24 * 60 * 60 * 1000,
   path: "/",
 };
@@ -1268,8 +1270,8 @@ app.post("/api/admin/login", strictAuthLimiter, async (req, res) => {
 app.post("/api/admin/logout", (req, res) => {
   res.clearCookie(ADMIN_COOKIE_NAME, {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
+    secure: adminCookieOptions.secure,
+    sameSite: adminCookieOptions.sameSite,
     path: "/",
   });
   return res.status(200).json({ success: true, message: "Logged out." });
