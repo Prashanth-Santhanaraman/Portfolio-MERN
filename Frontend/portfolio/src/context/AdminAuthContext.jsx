@@ -5,7 +5,15 @@ import { setAdminLogoutHandler } from "../utils/adminAxios";
 const AdminAuthContext = createContext(null);
 
 export function AdminAuthProvider({ children }) {
-  const [adminUser, setAdminUser] = useState(null);
+  const [adminUser, setAdminUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem("admin_v2_user");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      localStorage.removeItem("admin_v2_user");
+      return null;
+    }
+  });
   const [isValidating, setIsValidating] = useState(true);
 
   const clearLocalAuth = () => {
@@ -14,16 +22,18 @@ export function AdminAuthProvider({ children }) {
     localStorage.removeItem("admin_v2_token");
   };
 
-  // Remove legacy localStorage credentials and validate the HttpOnly session cookie.
+  // Validate session cookie or bearer token on mount
   useEffect(() => {
-    clearLocalAuth();
+    const token = localStorage.getItem("admin_v2_token");
     axios
       .get(`${import.meta.env.VITE_BACKENDLINK}/api/admin/verify`, {
         withCredentials: true,
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
       .then((res) => {
         if (res.data.success) {
           setAdminUser(res.data.user);
+          localStorage.setItem("admin_v2_user", JSON.stringify(res.data.user));
         } else {
           clearLocalAuth();
         }
@@ -46,6 +56,10 @@ export function AdminAuthProvider({ children }) {
     if (res.data.success) {
       const user = { username: res.data.username };
       setAdminUser(user);
+      localStorage.setItem("admin_v2_user", JSON.stringify(user));
+      if (res.data.token) {
+        localStorage.setItem("admin_v2_token", res.data.token);
+      }
       return res.data;
     }
     throw new Error(res.data.message || "Login failed");
