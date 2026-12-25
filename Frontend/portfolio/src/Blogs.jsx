@@ -3,17 +3,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import CoverImage from "./components/CoverImage";
 import { getPostSlug } from "./utils/slugify";
-import {
-  LuBookOpen,
-  LuSparkles,
-  LuArrowRight,
-  LuSearch,
-  LuX,
-  LuChevronLeft,
-  LuChevronRight,
-  LuClock,
-  LuCalendar,
-} from "react-icons/lu";
+import { LuArrowRight, LuSearch, LuX } from "react-icons/lu";
 
 export default function Blogs() {
   const [blogs, setBlogs] = useState([]);
@@ -102,12 +92,10 @@ export default function Blogs() {
     try {
       const date = new Date(dateStr);
       if (isNaN(date.getTime())) return null;
-      return date.toLocaleString("en-US", {
+      return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
         month: "short",
-        day: "numeric",
         year: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
       });
     } catch {
       return null;
@@ -121,51 +109,53 @@ export default function Blogs() {
   // -----------------------------------------
   if (isLoading && blogs.length === 0) {
     return (
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 font-inter text-slate-800 dark:text-slate-100 animate-fade-in-up">
-        {/* Ambient background blur */}
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-500/10 dark:bg-blue-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
+      <main className="portfolio-home min-h-screen bg-page font-sans text-ink">
+        <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+          <header className="mb-14 space-y-5 border-b border-hairline pb-10 sm:mb-16 sm:pb-12">
+            <div className="h-4 w-44 animate-pulse bg-hairline motion-reduce:animate-none" />
+            <div className="h-12 w-3/4 max-w-xl animate-pulse bg-hairline motion-reduce:animate-none sm:h-16" />
+            <div className="h-4 w-full max-w-2xl animate-pulse bg-hairline motion-reduce:animate-none" />
+            <div className="h-11 w-full max-w-sm animate-pulse bg-hairline motion-reduce:animate-none" />
+          </header>
 
-        {/* Header Skeleton */}
-        <div className="space-y-4 mb-12">
-          <div className="h-7 w-44 bg-slate-200 dark:bg-slate-800/80 rounded-full animate-pulse" />
-          <div className="h-12 w-3/4 sm:w-1/2 bg-slate-200 dark:bg-slate-800/80 rounded-2xl animate-pulse" />
-          <div className="h-5 w-2/3 sm:w-1/3 bg-slate-200 dark:bg-slate-800/80 rounded-lg animate-pulse" />
-        </div>
-
-        {/* Featured Skeleton */}
-        <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 p-6 md:p-8 mb-16 animate-pulse">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            <div className="md:col-span-7 h-64 sm:h-80 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
-            <div className="md:col-span-5 space-y-4">
-              <div className="h-6 w-32 bg-slate-200 dark:bg-slate-800 rounded-full" />
-              <div className="h-9 w-3/4 bg-slate-200 dark:bg-slate-800 rounded-xl" />
-              <div className="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded" />
-              <div className="h-4 w-5/6 bg-slate-200 dark:bg-slate-800 rounded" />
-              <div className="h-11 w-40 bg-slate-200 dark:bg-slate-800 rounded-xl pt-2" />
+          <section
+            aria-label="Featured article loading"
+            className="mb-16 grid animate-pulse grid-cols-1 gap-8 border-b border-hairline pb-12 motion-reduce:animate-none md:grid-cols-12 md:items-center"
+          >
+            <div className="space-y-5 md:col-span-5">
+              <div className="h-4 w-28 bg-hairline" />
+              <div className="h-4 w-36 bg-hairline" />
+              <div className="h-9 w-3/4 bg-hairline" />
+              <div className="h-4 w-full bg-hairline" />
+              <div className="h-4 w-5/6 bg-hairline" />
+              <div className="h-11 w-40 bg-hairline" />
             </div>
+            <div className="h-64 bg-hairline motion-reduce:animate-none sm:h-80 md:col-span-7" />
+          </section>
+
+          <div
+            aria-label="Articles loading"
+            className="divide-y divide-hairline border-y border-hairline"
+          >
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div
+                key={i}
+                className="grid animate-pulse grid-cols-[minmax(0,1fr)_1.5rem] gap-4 py-6 motion-reduce:animate-none md:grid-cols-[3rem_minmax(0,1fr)_8rem_7rem_1.5rem]"
+              >
+                <div className="h-4 w-20 bg-hairline md:hidden" />
+                <div className="hidden h-4 w-6 bg-hairline md:block" />
+                <div className="space-y-3 md:col-start-2">
+                  <div className="h-5 w-2/3 bg-hairline" />
+                  <div className="h-4 w-full max-w-2xl bg-hairline" />
+                </div>
+                <div className="hidden h-4 w-20 bg-hairline md:block" />
+                <div className="hidden h-4 w-16 bg-hairline md:block" />
+                <div className="col-start-2 row-start-1 h-4 w-4 bg-hairline md:col-start-auto md:row-start-auto" />
+              </div>
+            ))}
           </div>
         </div>
-
-        {/* Grid Skeleton */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div
-              key={i}
-              className="rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 overflow-hidden animate-pulse flex flex-col justify-between"
-            >
-              <div className="h-48 sm:h-52 bg-slate-200 dark:bg-slate-800" />
-              <div className="p-6 space-y-3 flex-1">
-                <div className="h-6 bg-slate-200 dark:bg-slate-800 rounded-lg w-3/4" />
-                <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-full" />
-                <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-4/5" />
-              </div>
-              <div className="p-6 pt-0">
-                <div className="h-10 bg-slate-200 dark:bg-slate-800 rounded-xl w-full" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      </main>
     );
   }
 
@@ -174,345 +164,266 @@ export default function Blogs() {
   // -----------------------------------------
   if (blogs.length === 0 && !featured) {
     return (
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 font-inter text-slate-800 dark:text-slate-100">
-        <div className="text-center py-20 px-6 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm max-w-2xl mx-auto">
-          <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-4 border border-blue-200/60 dark:border-blue-800/50 shadow-sm">
-            <LuBookOpen className="text-2xl" />
+      <main className="portfolio-home min-h-screen bg-page font-sans text-ink">
+        <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+          <header className="mb-14 border-b border-hairline pb-10 sm:mb-16 sm:pb-12">
+            <p className="mb-5 font-mono text-xs uppercase tracking-wide text-muted">
+              JOURNAL / {total} ARTICLES
+            </p>
+            <h1 className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+              Writing
+            </h1>
+            <p className="mt-5 text-sm leading-6 text-muted sm:text-base">
+              Notes on web development, systems, AI, and the craft of building software.
+            </p>
+          </header>
+          <div className="border border-dashed border-hairline px-5 py-12 text-center sm:px-8">
+            <p className="font-mono text-xs uppercase tracking-wide text-muted">
+              NO ARTICLES YET
+            </p>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
+              New writing will appear here as it is published.
+            </p>
           </div>
-          <h2 className="font-unbounded text-2xl font-bold text-slate-900 dark:text-white mb-2">
-            No Articles Published Yet
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Stay tuned! Upcoming articles on web development, system design, and AI applications will be published here soon.
-          </p>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 font-inter text-slate-800 dark:text-slate-100 animate-fade-in-up">
-      {/* Ambient background glow */}
-      <div className="absolute top-16 left-1/3 -translate-x-1/2 w-96 h-96 bg-blue-500/10 dark:bg-blue-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute top-40 right-1/4 w-80 h-80 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
-
-      {/* ────────────────────────────────────────────────────────── */}
-      {/* ── HEADER SECTION ──────────────────────────────────────── */}
-      {/* ────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-        <div className="space-y-3 max-w-2xl">
-          {/* Pill Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60 shadow-xs">
-            <LuBookOpen className="text-sm text-blue-600 dark:text-blue-400" />
-            <span className="tracking-wide uppercase font-semibold text-[11px]">
-              Articles & Technical Notes
-            </span>
-          </div>
-
-          {/* Title */}
-          <h1 className="font-unbounded text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-950 dark:text-white">
-            Insights &{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-500 dark:from-blue-400 dark:via-indigo-300 dark:to-cyan-300">
-              Writings
-            </span>
-            <span className="text-blue-600 dark:text-blue-400">.</span>
-          </h1>
-
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-            Thoughts, technical tutorials, and architectural breakdowns covering modern web technologies, AI agents, and software craftsmanship.
+    <main className="portfolio-home min-h-screen bg-page font-sans text-ink">
+      <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+        <header className="mb-14 border-b border-hairline pb-10 sm:mb-16 sm:pb-12 motion-safe:animate-fade-in-up">
+          <p className="mb-5 font-mono text-xs uppercase tracking-wide text-muted">
+            JOURNAL / {total} ARTICLES
           </p>
-        </div>
-
-        {/* Search & Counter Block */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-          {/* Total Badge */}
-          <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>{total} Published Article{total === 1 ? "" : "s"}</span>
-          </div>
-
-          {/* Search Bar */}
-          <div className="relative w-full sm:w-72">
-            <LuSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Search articles..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-9 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded-full"
-                aria-label="Clear search"
-              >
-                <LuX className="text-sm" />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ────────────────────────────────────────────────────────── */}
-      {/* ── FEATURED BLOG BANNER (Page 1 & No Active Search) ─────── */}
-      {/* ────────────────────────────────────────────────────────── */}
-      {featured && currentPage === 1 && !searchQuery && (
-        <section className="mb-16">
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400" />
-              <h2 className="font-unbounded text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Spotlight Article
-              </h2>
+          <div className="flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-3xl">
+              <h1 className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+                Writing
+              </h1>
+              <p className="mt-5 text-sm leading-6 text-muted sm:text-base">
+                Notes on web development, systems, AI, and the craft of building software.
+              </p>
             </div>
-            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1">
-              <LuSparkles className="text-xs" /> Featured Story
-            </span>
-          </div>
 
-          <div className="group relative rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-xl shadow-slate-900/5 dark:shadow-slate-950/40 hover:border-blue-500/40 dark:hover:border-blue-500/40 hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-300 overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 p-4 sm:p-6 lg:p-8 items-center">
-              {/* Media preview (7 cols) */}
-              <div className="lg:col-span-7 relative rounded-2xl overflow-hidden h-64 sm:h-80 md:h-96 bg-slate-100 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+            <div className="relative w-full md:max-w-xs">
+              <LuSearch
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-3 my-auto text-sm text-muted"
+              />
+              <input
+                type="text"
+                aria-label="Search articles"
+                placeholder="Search articles"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full rounded-[5px] border border-hairline bg-surface py-3 pl-10 pr-10 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent motion-reduce:transition-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute inset-y-0 right-3 my-auto text-muted transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                >
+                  <LuX aria-hidden="true" className="text-base" />
+                </button>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {featured && currentPage === 1 && !searchQuery && (
+          <section className="mb-16 border-b border-hairline pb-12 motion-safe:animate-fade-in-up">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-center md:gap-10">
+              <div className="order-2 md:order-1 md:col-span-5">
+                <p className="mb-5 font-mono text-xs uppercase tracking-wide text-muted">
+                  LATEST POST
+                </p>
+                <div className="mb-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs uppercase tracking-wide text-muted">
+                  {formatDate(featured.publishedAt) && (
+                    <span>{formatDate(featured.publishedAt)}</span>
+                  )}
+                  <span>{getReadTime(featured)}</span>
+                </div>
+                <Link
+                  to={`/blogs/posts/${getPostSlug(featured)}`}
+                  state={{ blogNumber: total }}
+                  className="group/title inline-block text-ink transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
+                >
+                  <h2 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+                    {featured.title}
+                  </h2>
+                </Link>
+                <p className="mt-5 line-clamp-4 text-sm leading-7 text-muted sm:text-base">
+                  {featured.shortdescription}
+                </p>
+                <div className="mt-8">
+                  <Link
+                    to={`/blogs/posts/${getPostSlug(featured)}`}
+                    state={{ blogNumber: total }}
+                    className="group inline-flex min-h-11 items-center gap-3 rounded-[5px] bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                  >
+                    <span>Read article</span>
+                    <LuArrowRight
+                      aria-hidden="true"
+                      className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                    />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="group order-1 overflow-hidden border border-hairline bg-surface md:order-2 md:col-span-7">
                 <CoverImage
                   src={featured.imglink}
                   alt={featured.title}
                   index={total}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="h-64 w-full object-cover grayscale transition-[filter] duration-200 group-hover:grayscale-0 motion-reduce:transition-none sm:h-80 lg:h-[26rem]"
                 />
-
-                {/* Subtle gradient vignette */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-80" />
-
-                {/* Index tag */}
-                <div className="absolute top-3 left-3 px-3 py-1 rounded-xl bg-slate-950/70 backdrop-blur-md border border-white/10 text-white font-unbounded text-xs font-bold shadow-sm">
-                  #{String(total).padStart(2, "0")}
-                </div>
-
-                {/* Read time pill */}
-                <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-950/70 backdrop-blur-md text-white border border-white/10 text-xs font-medium shadow-sm">
-                  <LuClock className="text-xs text-blue-400" />
-                  <span>{getReadTime(featured)}</span>
-                </div>
-              </div>
-
-              {/* Text & Content details (5 cols) */}
-              <div className="lg:col-span-5 flex flex-col justify-between py-2 sm:py-4">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs">
-                      <LuSparkles className="text-[10px]" /> Featured Article
-                    </span>
-                    {formatDate(featured.publishedAt) && (
-                      <span className="inline-flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500 font-medium">
-                        <LuCalendar className="text-[11px]" />
-                        {formatDate(featured.publishedAt)}
-                      </span>
-                    )}
-                  </div>
-
-                  <Link
-                    to={`/blogs/posts/${getPostSlug(featured)}`}
-                    state={{ blogNumber: total }}
-                    className="block group/title"
-                  >
-                    <h3 className="font-unbounded text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 dark:text-white group-hover/title:text-blue-600 dark:group-hover/title:text-blue-400 transition-colors leading-tight">
-                      {featured.title}
-                    </h3>
-                  </Link>
-
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal line-clamp-4">
-                    {featured.shortdescription}
-                  </p>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-3 pt-6 mt-6 border-t border-slate-100 dark:border-slate-800/80">
-                  <Link
-                    to={`/blogs/posts/${getPostSlug(featured)}`}
-                    state={{ blogNumber: total }}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-950 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-md shadow-slate-950/10 dark:shadow-blue-600/20 hover:-translate-y-0.5 transition-all duration-200"
-                  >
-                    <span>Read Full Article</span>
-                    <LuArrowRight className="text-xs transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </div>
               </div>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
-      {/* ────────────────────────────────────────────────────────── */}
-      {/* ── ALL ARTICLES GRID ───────────────────────────────────── */}
-      {/* ────────────────────────────────────────────────────────── */}
-      <section className="mb-12">
-        <div className="flex items-center justify-between gap-4 mb-8">
-          <div className="flex items-center gap-3">
-            <h2 className="font-unbounded text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-              {searchQuery ? `Matching Articles (${filteredBlogs.length})` : "All Articles"}
+        <section className="mb-12">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              {searchQuery
+                ? `Matching articles (${filteredBlogs.length})`
+                : "All articles"}
             </h2>
-            <div className="h-4 w-px bg-slate-300 dark:bg-slate-700" />
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Page {currentPage} of {totalPages}
-            </span>
-          </div>
-        </div>
-
-        {filteredBlogs.length === 0 ? (
-          <div className="text-center py-16 px-4 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center mx-auto mb-3">
-              <LuSearch className="text-xl" />
-            </div>
-            <h3 className="font-unbounded font-bold text-base text-slate-800 dark:text-slate-200 mb-1">
-              No Articles Found
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-4">
-              We couldn't find any articles matching &ldquo;{searchQuery}&rdquo;. Try adjusting your keywords.
+            <p className="font-mono text-xs uppercase tracking-wide text-muted">
+              PAGE {String(currentPage).padStart(2, "0")} / {String(totalPages).padStart(2, "0")}
             </p>
-            <button
-              onClick={() => setSearchQuery("")}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity"
-            >
-              Clear Search
-            </button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-            {filteredBlogs.map((blog, idx) => {
-              const blogNumber = gridOffset + idx + 1;
-              const formattedNumber = String(blogNumber).padStart(2, "0");
-              const readTime = getReadTime(blog);
-              const formattedDate = formatDate(blog.publishedAt);
 
-              return (
-                <div
-                  key={blog._id || blog.slug || blog.title || idx}
-                  className="group relative rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm hover:shadow-xl hover:shadow-blue-500/10 hover:border-blue-500/40 dark:hover:border-blue-500/40 transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between overflow-hidden"
-                >
-                  <div>
-                    {/* Image Container with Inset Header */}
-                    <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-slate-100 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800">
-                      <CoverImage
-                        src={blog.imglink}
-                        alt={blog.title}
-                        index={blogNumber ?? blog.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
+          {filteredBlogs.length === 0 ? (
+            <div className="border border-dashed border-hairline px-5 py-12 text-center sm:px-8">
+              <p className="font-mono text-xs uppercase tracking-wide text-muted">
+                NO MATCHES
+              </p>
+              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
+                No articles match &ldquo;{searchQuery}&rdquo;. Try a different search.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="mt-4 border-b border-hairline pb-1 text-sm font-medium text-ink transition-colors duration-200 hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
+              >
+                Clear search
+              </button>
+            </div>
+          ) : (
+            <div className="divide-y divide-hairline border-y border-hairline">
+              {filteredBlogs.map((blog, idx) => {
+                const blogNumber = gridOffset + idx + 1;
+                const formattedNumber = String(blogNumber).padStart(2, "0");
+                const readTime = getReadTime(blog);
+                const formattedDate = formatDate(blog.publishedAt);
 
-                      {/* Subtle Top & Bottom Gradient */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-black/20" />
-
-                      {/* Number Chip */}
-                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/10 text-white font-unbounded text-[10px] font-bold shadow-xs">
-                        #{formattedNumber}
-                      </div>
-
-                      {/* Read Time Tag */}
-                      <div className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-950/75 backdrop-blur-md border border-white/10 text-white text-[11px] font-medium shadow-xs">
-                        <LuClock className="text-[10px] text-blue-400" />
-                        <span>{readTime}</span>
-                      </div>
+                return (
+                  <article
+                    key={blog._id || blog.slug || blog.title || idx}
+                    className="group grid grid-cols-[minmax(0,1fr)_1.5rem] gap-x-4 gap-y-3 py-6 motion-safe:animate-fade-in-up md:grid-cols-[3rem_minmax(0,1fr)_8rem_7rem_1.5rem] md:items-center md:gap-5"
+                  >
+                    <div className="col-span-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wide text-muted md:hidden">
+                      <span>{formattedNumber}</span>
+                      {formattedDate && <time>{formattedDate}</time>}
+                      <span>{readTime}</span>
                     </div>
 
-                    {/* Content Body */}
-                    <div className="p-5 sm:p-6 space-y-2.5">
-                      {formattedDate && (
-                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500">
-                          <LuCalendar className="text-[11px]" />
-                          <span>{formattedDate}</span>
-                        </div>
-                      )}
+                    <span className="hidden font-mono text-xs uppercase tracking-wide text-muted md:block">
+                      {formattedNumber}
+                    </span>
 
+                    <div className="col-span-2 min-w-0 md:col-span-1">
                       <Link
                         to={`/blogs/posts/${getPostSlug(blog)}`}
                         state={{ blogNumber }}
-                        className="block focus:outline-none"
+                        className="inline-block text-ink transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
                       >
-                        <h3 className="font-unbounded font-bold text-base sm:text-lg text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug line-clamp-2">
+                        <h3 className="font-display text-lg font-bold leading-snug sm:text-xl">
                           {blog.title}
                         </h3>
                       </Link>
-
-                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3 font-normal">
+                      <p className="mt-2 line-clamp-1 text-sm leading-6 text-muted">
                         {blog.shortdescription}
                       </p>
                     </div>
-                  </div>
 
-                  {/* Card Footer */}
-                  <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-                    <Link
-                      to={`/blogs/posts/${getPostSlug(blog)}`}
-                      state={{ blogNumber }}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors"
-                    >
-                      <span>Read Article</span>
-                      <LuArrowRight className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
-                    </Link>
+                    {formattedDate ? (
+                      <time className="hidden font-mono text-xs uppercase tracking-wide text-muted md:block">
+                        {formattedDate}
+                      </time>
+                    ) : (
+                      <span className="hidden md:block" aria-hidden="true" />
+                    )}
 
-                    <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
-                      Technical Note
+                    <span className="hidden font-mono text-xs uppercase tracking-wide text-muted md:block">
+                      {readTime}
                     </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+
+                    <LuArrowRight
+                      aria-hidden="true"
+                      className="col-start-2 row-start-1 mt-1 text-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-accent motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 md:col-start-auto md:row-start-auto md:mt-0"
+                    />
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {totalPages > 1 && !searchQuery && (
+          <nav
+            aria-label="Article pagination"
+            className="mt-14 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 font-mono text-xs uppercase tracking-wide"
+          >
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="text-muted transition-colors duration-200 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
+              aria-label="Previous Page"
+            >
+              ← PREV
+            </button>
+
+            <div className="flex items-center gap-4">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => {
+                const isActive = pg === currentPage;
+                return (
+                  <button
+                    type="button"
+                    key={pg}
+                    onClick={() => setCurrentPage(pg)}
+                    className={`border-b pb-1 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none ${
+                      isActive
+                        ? "border-accent text-accent"
+                        : "border-transparent text-muted hover:border-accent hover:text-accent"
+                    }`}
+                    aria-label={`Page ${pg}`}
+                    aria-current={isActive ? "page" : undefined}
+                  >
+                    {String(pg).padStart(2, "0")}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              className="text-muted transition-colors duration-200 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
+              aria-label="Next Page"
+            >
+              NEXT →
+            </button>
+          </nav>
         )}
-      </section>
-
-      {/* ────────────────────────────────────────────────────────── */}
-      {/* ── PAGINATION CONTROLS ─────────────────────────────────── */}
-      {/* ────────────────────────────────────────────────────────── */}
-      {totalPages > 1 && !searchQuery && (
-        <div className="flex items-center justify-center gap-2 sm:gap-3 mt-14">
-          {/* Previous Button */}
-          <button
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            disabled={currentPage === 1}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-blue-500/50 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 hover:text-blue-600 dark:hover:text-blue-400 transition-all disabled:opacity-30 disabled:pointer-events-none"
-            aria-label="Previous Page"
-          >
-            <LuChevronLeft className="text-sm" />
-            <span className="hidden sm:inline">Previous</span>
-          </button>
-
-          {/* Numeric Page Buttons */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => {
-              const isActive = pg === currentPage;
-              return (
-                <button
-                  key={pg}
-                  onClick={() => setCurrentPage(pg)}
-                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl font-unbounded text-xs font-bold transition-all ${
-                    isActive
-                      ? "bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25 scale-105"
-                      : "bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-blue-500/50 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 shadow-xs"
-                  }`}
-                  aria-label={`Page ${pg}`}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  {pg}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Next Button */}
-          <button
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-            disabled={currentPage === totalPages}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:border-blue-500/50 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 hover:text-blue-600 dark:hover:text-blue-400 transition-all disabled:opacity-30 disabled:pointer-events-none"
-            aria-label="Next Page"
-          >
-            <span className="hidden sm:inline">Next</span>
-            <LuChevronRight className="text-sm" />
-          </button>
-        </div>
-      )}
-    </div>
+      </div>
+    </main>
   );
 }

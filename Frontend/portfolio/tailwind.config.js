@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+import daisyui from "daisyui";
+
 export default {
   darkMode: "class",
   content: [
@@ -7,15 +9,27 @@ export default {
   ],
   theme: {
     extend: {
+      colors: {
+        page: "rgb(var(--portfolio-bg) / <alpha-value>)",
+        surface: "rgb(var(--portfolio-surface) / <alpha-value>)",
+        ink: "rgb(var(--portfolio-text) / <alpha-value>)",
+        muted: "rgb(var(--portfolio-muted) / <alpha-value>)",
+        hairline: "rgb(var(--portfolio-border) / <alpha-value>)",
+        accent: "rgb(var(--portfolio-accent) / <alpha-value>)",
+        "accent-hover": "rgb(var(--portfolio-accent-hover) / <alpha-value>)",
+        "on-accent": "rgb(var(--portfolio-on-accent) / <alpha-value>)",
+      },
       fontFamily: {
-        sans: ["Inter Tight", "serif"],
-        "unbounded": ['Unbounded', 'serif'],
-        "inter":["Inter Tight","serif"]
-    }
+        sans: ["Inter Tight", "sans-serif"],
+        display: ["Bricolage Grotesque", "sans-serif"],
+        mono: ["JetBrains Mono", "monospace"],
+        inter: ["Inter Tight", "sans-serif"],
+        unbounded: ["Unbounded", "sans-serif"],
+      },
     },
   },
   plugins: [
-    require('daisyui'),
+    daisyui,
   ],
   daisyui: {
     themes: ["light", "dark", "cupcake"],
