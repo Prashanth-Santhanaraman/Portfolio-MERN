@@ -69,7 +69,7 @@ export default function MongoDBDataViewer() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 my-8 mb-24 font-inter">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 my-8 mb-24 font-sans">
       <Toaster position="top-right" />
 
       {/* Header */}
@@ -89,7 +89,7 @@ export default function MongoDBDataViewer() {
               <FaDatabase className="text-lg" />
             </div>
             <div>
-              <h1 className="font-unbounded text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+              <h1 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
                 MongoDB Explorer
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">

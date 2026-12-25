@@ -95,7 +95,7 @@ export default function DeleteBlog() {
     <>
       <Toaster position="top-right" />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 my-8 mb-24 font-inter">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 my-8 mb-24 font-sans">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-5 border-b border-slate-200 dark:border-slate-800">
           <div>
@@ -114,7 +114,7 @@ export default function DeleteBlog() {
                 Content Removal
               </span>
             </div>
-            <h1 className="font-unbounded text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="font-display text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               Delete Blog Posts
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">

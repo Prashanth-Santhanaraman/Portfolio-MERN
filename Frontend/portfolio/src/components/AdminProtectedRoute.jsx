@@ -10,7 +10,7 @@ export default function AdminProtectedRoute({ children }) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
         <span className="loading loading-spinner loading-lg text-blue-600"></span>
-        <p className="text-xs font-semibold text-slate-400 mt-3 font-inter">
+        <p className="text-xs font-semibold text-slate-400 mt-3 font-sans">
           Verifying admin security session...
         </p>
       </div>

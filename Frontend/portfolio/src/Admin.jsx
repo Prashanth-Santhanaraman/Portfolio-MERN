@@ -90,7 +90,7 @@ export default function Admin() {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 my-10 mb-24 font-inter">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 my-10 mb-24 font-sans">
       {/* Header */}
       <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 backdrop-blur-xl p-6 sm:p-8 mb-8 shadow-sm">
         <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
@@ -100,7 +100,7 @@ export default function Admin() {
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
               Portfolio CMS
             </span>
-            <h1 className="font-unbounded text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-3 tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-3 tracking-tight">
               Admin Studio
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
@@ -154,7 +154,7 @@ export default function Admin() {
                       >
                         New {item.badge}
                       </span>
-                      <h3 className="font-unbounded font-bold text-base text-slate-900 dark:text-white">
+                      <h3 className="font-display font-bold text-base text-slate-900 dark:text-white">
                         {item.title}
                       </h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">

@@ -110,7 +110,7 @@ export default function AdminV2Dashboard() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 my-8 mb-24 font-inter">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 my-8 mb-24 font-sans">
       {/* Top Command Header */}
       <header className="relative rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 mb-8 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
@@ -120,7 +120,7 @@ export default function AdminV2Dashboard() {
               <span>Authenticated Session Active</span>
             </div>
 
-            <h1 className="font-unbounded text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Admin Studio
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5">

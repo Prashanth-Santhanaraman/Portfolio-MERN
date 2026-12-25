@@ -2,6 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --portfolio-bg: 236 239 241;
+  --portfolio-surface: 247 248 249;
+  --portfolio-text: 14 18 20;
+  --portfolio-muted: 91 101 107;
+  --portfolio-border: 210 216 220;
+  --portfolio-accent: 31 111 74;
+  --portfolio-accent-hover: 23 88 58;
+  --portfolio-on-accent: 255 255 255;
+  color-scheme: light;
+}
+
+.dark {
+  --portfolio-bg: 12 15 16;
+  --portfolio-surface: 20 24 25;
+  --portfolio-text: 230 234 236;
+  --portfolio-muted: 138 149 155;
+  --portfolio-border: 36 43 46;
+  --portfolio-accent: 184 242 91;
+  --portfolio-accent-hover: 208 255 122;
+  --portfolio-on-accent: 12 15 16;
+  color-scheme: dark;
+}
+
 html,
 body {
   max-width: 100%;
@@ -9,28 +33,16 @@ body {
 }
 
 @layer base {
-  .portfolio-home {
-    --portfolio-bg: 236 239 241;
-    --portfolio-surface: 247 248 249;
-    --portfolio-text: 14 18 20;
-    --portfolio-muted: 91 101 107;
-    --portfolio-border: 210 216 220;
-    --portfolio-accent: 31 111 74;
-    --portfolio-accent-hover: 23 88 58;
-    --portfolio-on-accent: 255 255 255;
-    color-scheme: light;
+  html {
+    scroll-behavior: smooth;
   }
 
-  .dark .portfolio-home {
-    --portfolio-bg: 12 15 16;
-    --portfolio-surface: 20 24 25;
-    --portfolio-text: 230 234 236;
-    --portfolio-muted: 138 149 155;
-    --portfolio-border: 36 43 46;
-    --portfolio-accent: 184 242 91;
-    --portfolio-accent-hover: 208 255 122;
-    --portfolio-on-accent: 12 15 16;
-    color-scheme: dark;
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: rgb(var(--portfolio-bg));
+    color: rgb(var(--portfolio-text));
+    font-family: "Inter Tight", sans-serif;
   }
 }
 
@@ -41,12 +53,6 @@ body {
 }
 
 @layer utilities {
-  .waving-hand {
-    @apply inline-block;
-    animation: wave-animation 2.5s infinite;
-    transform-origin: 70% 70%;
-  }
-
   .animate-fade-in-up {
     animation: fade-in-up 0.8s ease-out forwards;
     opacity: 0;
@@ -86,33 +92,6 @@ body {
 .custom-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--portfolio-border)) transparent;
-}
-
-@keyframes wave-animation {
-  0% {
-    transform: rotate(0deg);
-  }
-  10% {
-    transform: rotate(14deg);
-  }
-  20% {
-    transform: rotate(-8deg);
-  }
-  30% {
-    transform: rotate(14deg);
-  }
-  40% {
-    transform: rotate(-4deg);
-  }
-  50% {
-    transform: rotate(10deg);
-  }
-  60% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
 }
 
 @keyframes fade-in-up {

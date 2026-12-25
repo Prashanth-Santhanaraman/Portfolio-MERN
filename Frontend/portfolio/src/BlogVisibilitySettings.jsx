@@ -101,7 +101,7 @@ export default function BlogVisibilitySettings() {
     <>
       <Toaster position="top-right" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 my-10 mb-24 font-inter">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 my-10 mb-24 font-sans">
         {/* Back Button */}
         <button
           type="button"
@@ -120,7 +120,7 @@ export default function BlogVisibilitySettings() {
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800/60 px-2.5 py-1 rounded-full">
                 Publication Control
               </span>
-              <h1 className="font-unbounded text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-3 tracking-tight">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-3 tracking-tight">
                 Blog Visibility
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -135,7 +135,7 @@ export default function BlogVisibilitySettings() {
                   <FaRegClock className="text-[10px]" />
                   <span>Drafts</span>
                 </div>
-                <p className="font-unbounded text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                <p className="font-display text-lg font-bold text-slate-900 dark:text-white mt-0.5">
                   {draftBlogs.length}
                 </p>
               </div>
@@ -144,7 +144,7 @@ export default function BlogVisibilitySettings() {
                   <FaGlobe className="text-[10px]" />
                   <span>Live</span>
                 </div>
-                <p className="font-unbounded text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                <p className="font-display text-lg font-bold text-slate-900 dark:text-white mt-0.5">
                   {productionBlogs.length}
                 </p>
               </div>
@@ -270,7 +270,7 @@ export default function BlogVisibilitySettings() {
           <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl animate-fade-in-up">
               <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-2 font-unbounded font-bold text-sm text-slate-900 dark:text-white">
+                <div className="flex items-center gap-2 font-display font-bold text-sm text-slate-900 dark:text-white">
                   <FaExchangeAlt className="text-teal-600 dark:text-teal-400" />
                   <span>Change Blog Visibility</span>
                 </div>

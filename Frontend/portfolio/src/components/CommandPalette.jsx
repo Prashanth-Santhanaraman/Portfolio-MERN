@@ -12,7 +12,6 @@ import {
   LuMail,
   LuCheck,
   LuFileText,
-  LuCornerDownLeft,
   LuX,
 } from "react-icons/lu";
 import { getPostSlug } from "../utils/slugify";
@@ -228,33 +227,33 @@ export default function CommandPalette({ isOpen, onClose, theme, toggleTheme }) 
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-[12vh] px-4 bg-slate-950/50 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-text/40 px-4 pt-[12vh] motion-safe:animate-fade-in-up motion-reduce:animate-none"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Command Palette"
     >
       <div
-        className="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+        className="w-full max-w-xl overflow-hidden rounded-[5px] border border-border bg-surface text-text"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         {/* Search Input */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200 dark:border-slate-800">
-          <LuSearch className="w-5 h-5 text-slate-400 shrink-0" />
+        <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
+          <LuSearch className="h-5 w-5 shrink-0 text-muted" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type a command"
-            className="w-full bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none"
+            className="w-full bg-transparent text-sm text-text placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-label="Search commands and posts"
           />
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="rounded-[4px] p-1 text-muted transition-colors hover:bg-bg hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-label="Close command palette"
           >
             <LuX className="w-4 h-4" />
@@ -268,13 +267,13 @@ export default function CommandPalette({ isOpen, onClose, theme, toggleTheme }) 
           role="listbox"
         >
           {groups.length === 0 ? (
-            <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="py-10 text-center text-sm text-muted">
               {loadingPosts ? "Searching posts..." : `No results found for "${query}"`}
             </div>
           ) : (
             groups.map((group) => (
               <div key={group.name}>
-                <div className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <div className="px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-muted">
                   {group.name}
                 </div>
                 <div className="space-y-0.5">
@@ -290,28 +289,28 @@ export default function CommandPalette({ isOpen, onClose, theme, toggleTheme }) 
                         aria-selected={isActive}
                         onMouseEnter={() => setActiveIndex(item.flatIndex)}
                         onClick={item.action}
-                        className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors ${
+                        className={`w-full flex items-center justify-between gap-3 rounded-[4px] px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                           isActive
-                            ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300"
-                            : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                            ? "bg-accent text-on-accent"
+                            : "text-text hover:bg-bg"
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Icon
                             className={`w-4 h-4 shrink-0 ${
                               isActive
-                                ? "text-blue-600 dark:text-blue-400"
-                                : "text-slate-400 dark:text-slate-500"
+                                ? "text-on-accent"
+                                : "text-muted"
                             }`}
                           />
                           <span className="truncate font-medium">{item.label}</span>
                         </div>
                         {item.shortcut ? (
-                          <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 shrink-0">
+                          <span className={`shrink-0 font-mono text-[11px] ${isActive ? "text-on-accent" : "text-muted"}`}>
                             {item.shortcut}
                           </span>
                         ) : isActive ? (
-                          <LuCornerDownLeft className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                          <span className="shrink-0 font-mono text-xs" aria-hidden="true">↵</span>
                         ) : null}
                       </button>
                     );
@@ -323,18 +322,18 @@ export default function CommandPalette({ isOpen, onClose, theme, toggleTheme }) 
         </div>
 
         {/* Footer Hints */}
-        <div className="flex items-center justify-between px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 text-[11px] text-slate-400 dark:text-slate-500">
+        <div className="flex items-center justify-between border-t border-border bg-bg px-4 py-2.5 font-mono text-[11px] text-muted">
           <div className="flex items-center gap-3">
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">↑↓</kbd>{" "}
+              <kbd className="rounded-[3px] border border-border bg-surface px-1.5 py-0.5">↑↓</kbd>{" "}
               navigate
             </span>
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">↵</kbd>{" "}
+              <kbd className="rounded-[3px] border border-border bg-surface px-1.5 py-0.5">↵</kbd>{" "}
               select
             </span>
             <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">esc</kbd>{" "}
+              <kbd className="rounded-[3px] border border-border bg-surface px-1.5 py-0.5">esc</kbd>{" "}
               close
             </span>
           </div>

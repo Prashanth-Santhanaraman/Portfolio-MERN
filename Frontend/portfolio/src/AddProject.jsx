@@ -100,7 +100,7 @@ export default function AddProject() {
     <>
       <Toaster position="top-right" />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 my-8 mb-24 font-inter">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 my-8 mb-24 font-sans">
         {/* Top Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-5 border-b border-slate-200 dark:border-slate-800">
           <div>
@@ -119,7 +119,7 @@ export default function AddProject() {
                 Project Studio
               </span>
             </div>
-            <h1 className="font-unbounded text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="font-display text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               Add New Project
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -412,7 +412,7 @@ export default function AddProject() {
             </div>
 
             <article className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-10 shadow-sm">
-              <h1 className="font-unbounded text-2xl md:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight mb-4">
+              <h1 className="font-display text-2xl md:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight mb-4">
                 {title || <span className="text-slate-400 italic">Untitled Project</span>}
               </h1>
 

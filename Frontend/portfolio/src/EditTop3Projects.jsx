@@ -188,7 +188,7 @@ export default function EditTop3Projects() {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <h1 className="font-unbounded text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white mt-1 flex items-center gap-2">
+            <h1 className="font-display text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white mt-1 flex items-center gap-2">
               <span className="text-indigo-600 dark:text-indigo-400">&lt;</span>
               {mode === "select" ? "Select Top 3 Projects" : "Edit Top 3 Project"}
               <span className="text-indigo-600 dark:text-indigo-400">/&gt;</span>

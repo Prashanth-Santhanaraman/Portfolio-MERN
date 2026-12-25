@@ -48,7 +48,7 @@ export default function AdminLogin() {
     <>
       <Toaster position="top-right" />
 
-      <div className="relative min-h-[82vh] flex items-center justify-center px-4 py-12 font-inter overflow-hidden">
+      <div className="relative min-h-[82vh] flex items-center justify-center px-4 py-12 font-sans overflow-hidden">
         {/* Subtle Ambient Background */}
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div className="absolute -top-24 left-1/2 -translate-x-1/2 h-80 w-80 rounded-full bg-blue-500/10 dark:bg-blue-500/15 blur-3xl" />
@@ -84,7 +84,7 @@ export default function AdminLogin() {
                 Admin Console
               </span>
 
-              <h1 className="font-unbounded text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                 Welcome Back
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-xs leading-relaxed">

@@ -4,12 +4,7 @@ import axios from "axios";
 import CoverImage from "./components/CoverImage";
 import { getPostSlug } from "./utils/slugify";
 import getProjectImageUrl from "./utils/projectImage";
-import {
-  LuArrowRight,
-  LuArrowUpRight,
-  LuSearch,
-  LuX,
-} from "react-icons/lu";
+import { LuSearch, LuX } from "react-icons/lu";
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
@@ -91,15 +86,15 @@ export default function Projects() {
       <main className="portfolio-home min-h-screen bg-page font-sans text-ink">
         <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
           <header className="mb-14 space-y-5 border-b border-hairline pb-10 sm:mb-16 sm:pb-12">
-            <div className="h-4 w-40 animate-pulse bg-hairline motion-reduce:animate-none" />
-            <div className="h-12 w-3/4 max-w-xl animate-pulse bg-hairline motion-reduce:animate-none sm:h-16" />
-            <div className="h-4 w-full max-w-2xl animate-pulse bg-hairline motion-reduce:animate-none" />
-            <div className="h-11 w-full max-w-sm animate-pulse bg-hairline motion-reduce:animate-none" />
+            <div className="h-4 w-40 bg-surface motion-safe:animate-pulse motion-reduce:animate-none" />
+            <div className="h-12 w-3/4 max-w-xl bg-surface motion-safe:animate-pulse motion-reduce:animate-none sm:h-16" />
+            <div className="h-4 w-full max-w-2xl bg-surface motion-safe:animate-pulse motion-reduce:animate-none" />
+            <div className="h-11 w-full max-w-sm bg-surface motion-safe:animate-pulse motion-reduce:animate-none" />
           </header>
 
           <section
             aria-label="Featured project loading"
-            className="mb-16 grid animate-pulse grid-cols-1 gap-8 border-b border-hairline pb-12 motion-reduce:animate-none md:grid-cols-12 md:items-center"
+            className="mb-16 grid grid-cols-1 gap-8 border-b border-hairline pb-12 motion-safe:animate-pulse motion-reduce:animate-none md:grid-cols-12 md:items-center"
           >
             <div className="h-64 bg-hairline motion-reduce:animate-none sm:h-80 md:col-span-7" />
             <div className="space-y-5 md:col-span-5">
@@ -115,7 +110,7 @@ export default function Projects() {
             {[1, 2, 3, 4, 5, 6].map((item) => (
               <div
                 key={item}
-                className="grid animate-pulse grid-cols-[2.5rem_minmax(0,1fr)] gap-4 py-6 motion-reduce:animate-none sm:grid-cols-[3rem_minmax(0,1fr)_1.5rem]"
+                className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 py-6 motion-safe:animate-pulse motion-reduce:animate-none sm:grid-cols-[3rem_minmax(0,1fr)_1.5rem]"
               >
                 <div className="h-4 w-6 bg-hairline" />
                 <div className="space-y-3">
@@ -210,7 +205,7 @@ export default function Projects() {
                     className="group inline-flex min-h-11 items-center gap-3 rounded-[5px] bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                   >
                     <span>Explore case study</span>
-                    <LuArrowRight aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
+                    <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">→</span>
                   </Link>
                   {featured.websitelink && (
                     <a
@@ -220,7 +215,7 @@ export default function Projects() {
                       className="group/link inline-flex items-center gap-2 border-b border-hairline pb-1 text-sm font-medium text-ink transition-colors duration-200 hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
                     >
                       Live preview
-                      <LuArrowUpRight aria-hidden="true" className="transition-transform duration-200 group-hover/link:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover/link:translate-x-0" />
+                      <span aria-hidden="true" className="transition-transform duration-200 group-hover/link:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover/link:translate-x-0">↗</span>
                     </a>
                   )}
                 </div>
@@ -318,7 +313,7 @@ export default function Projects() {
                             className="inline-flex shrink-0 items-center gap-1 border-b border-transparent pb-0.5 font-mono text-[11px] uppercase tracking-wide text-muted transition-colors duration-200 hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                           >
                             Live preview
-                            <LuArrowUpRight aria-hidden="true" />
+                            ↗
                           </a>
                         )}
                       </div>
@@ -344,10 +339,7 @@ export default function Projects() {
                       aria-label={`Read case study: ${project.title}`}
                       className="col-start-2 justify-self-end text-ink transition-colors duration-200 group-hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:col-start-3 sm:row-start-1 md:col-auto md:row-auto md:pt-1"
                     >
-                      <LuArrowRight
-                        aria-hidden="true"
-                        className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-                      />
+                      <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">→</span>
                     </Link>
                   </article>
                 );

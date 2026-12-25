@@ -6,7 +6,6 @@ import profileImg from "./images/prashanth_1.jpg";
 import getProjectImageUrl from "./utils/projectImage";
 import { getPostSlug } from "./utils/slugify";
 import { FaAward, FaTimes } from "react-icons/fa";
-import { LuArrowDown, LuArrowUpRight } from "react-icons/lu";
 
 const certs = [
   {
@@ -201,21 +200,18 @@ export default function Home() {
                   className="inline-flex min-h-12 items-center gap-3 rounded-[5px] bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Explore selected work
-                  <LuArrowUpRight aria-hidden="true" />
+                  <span aria-hidden="true">→</span>
                 </Link>
                 <a
                   href="#contact"
                   className="group inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-medium text-ink transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                 >
                   Get in touch
-                  <LuArrowDown
-                    aria-hidden="true"
-                    className="transition-transform duration-200 group-hover:translate-y-0.5"
-                  />
+                  <span aria-hidden="true">↓</span>
                 </a>
               </div>
               <div className="mt-9 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-muted">
-                <span className="h-2 w-2 rounded-full bg-accent" />
+                <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
                 Available for work
               </div>
             </div>
@@ -250,10 +246,7 @@ export default function Home() {
                 className="group inline-flex w-fit items-center gap-2 border-b border-hairline pb-1 text-sm font-medium transition-colors duration-200 hover:border-accent hover:text-accent"
               >
                 All projects
-                <LuArrowUpRight
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
+                <span aria-hidden="true">↗</span>
               </Link>
             </div>
 
@@ -262,7 +255,7 @@ export default function Home() {
                 {[0, 1, 2].map((item) => (
                   <div
                     key={item}
-                    className="grid animate-pulse grid-cols-[3rem_1fr] gap-4 border-t border-hairline py-6 sm:grid-cols-[4rem_1fr_8rem]"
+                    className="grid grid-cols-[3rem_1fr] gap-4 border-t border-hairline py-6 motion-safe:animate-pulse motion-reduce:animate-none sm:grid-cols-[4rem_1fr_8rem]"
                   >
                     <div className="h-4 w-7 rounded-[3px] bg-hairline" />
                     <div className="space-y-3">
@@ -306,10 +299,7 @@ export default function Home() {
                           className="group/link inline-flex items-center gap-2 text-ink transition-colors duration-200 hover:text-accent"
                         >
                           Project details
-                          <LuArrowUpRight
-                            aria-hidden="true"
-                            className="transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
-                          />
+                          <span aria-hidden="true">↗</span>
                         </Link>
                         {featuredProject.websitelink && (
                           <a
@@ -318,7 +308,7 @@ export default function Home() {
                             rel="noreferrer"
                             className="inline-flex items-center gap-2 text-muted transition-colors duration-200 hover:text-accent"
                           >
-                            Live site <LuArrowUpRight aria-hidden="true" />
+                            Live site ↗
                           </a>
                         )}
                       </div>
@@ -341,10 +331,9 @@ export default function Home() {
                           className="home-heading inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] transition-colors duration-200 hover:text-accent sm:text-2xl"
                         >
                           {project.title}
-                          <LuArrowUpRight
-                            aria-hidden="true"
-                            className="translate-y-0.5 text-base opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
-                          />
+                          <span className="text-base opacity-0 transition-opacity duration-200 group-hover:opacity-100" aria-hidden="true">
+                            →
+                          </span>
                         </Link>
                         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
                           {project.shortdescription}
@@ -481,7 +470,7 @@ export default function Home() {
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 text-muted transition-colors duration-200 hover:text-accent"
                 >
-                  LinkedIn <LuArrowUpRight aria-hidden="true" />
+                  LinkedIn ↗
                 </a>
                 <a
                   href="https://github.com/prashanth-santhanaraman"
@@ -489,7 +478,7 @@ export default function Home() {
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 text-muted transition-colors duration-200 hover:text-accent"
                 >
-                  GitHub <LuArrowUpRight aria-hidden="true" />
+                  GitHub ↗
                 </a>
                 <a
                   href="https://www.geeksforgeeks.org/user/prashanth_santhanaraman/"
@@ -497,7 +486,7 @@ export default function Home() {
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 text-muted transition-colors duration-200 hover:text-accent"
                 >
-                  GeeksforGeeks <LuArrowUpRight aria-hidden="true" />
+                  GeeksforGeeks ↗
                 </a>
               </div>
             </div>
@@ -553,7 +542,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent underline underline-offset-4 transition-colors duration-200 hover:text-accent-hover"
               >
-                View certificate <LuArrowUpRight aria-hidden="true" />
+                View certificate ↗
               </a>
             </section>
           </div>,
