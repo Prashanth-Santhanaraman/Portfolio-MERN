@@ -225,7 +225,7 @@ export default function Home() {
                 <img
                   src={profileImg}
                   alt="Prashanth Santhanaraman"
-                  className="aspect-[4/5] w-full object-cover object-[center_20%] grayscale transition-[filter] duration-200 group-hover:grayscale-0"
+                  className="aspect-[4/5] w-full object-cover object-[center_20%]"
                 />
                 <p className="flex justify-between gap-4 px-2 pb-1 pt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
                   <span>Developer / Builder</span>
