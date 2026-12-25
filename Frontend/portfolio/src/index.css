@@ -61,38 +61,25 @@
 /* ── Always-Visible Custom Scrollbar (Mobile & Desktop) ── */
 .custom-scrollbar::-webkit-scrollbar {
   -webkit-appearance: none !important;
-  width: 6px !important;
-  height: 6px !important;
-  background-color: rgba(15, 23, 42, 0.08);
-}
-:is(.dark .custom-scrollbar)::-webkit-scrollbar {
-  background-color: rgba(255, 255, 255, 0.1);
+  width: 4px !important;
+  height: 4px !important;
+  background-color: transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background-color: rgba(15, 23, 42, 0.08);
-  border-radius: 9999px;
-}
-:is(.dark .custom-scrollbar)::-webkit-scrollbar-track {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #64748b !important;
-  border-radius: 9999px;
+  background-color: rgb(var(--portfolio-border)) !important;
+  border-radius: 2px;
   min-height: 35px;
-}
-:is(.dark .custom-scrollbar)::-webkit-scrollbar-thumb {
-  background-color: #94a3b8 !important;
 }
 
 /* Firefox support */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #64748b rgba(15, 23, 42, 0.08);
-}
-:is(.dark .custom-scrollbar) {
-  scrollbar-color: #94a3b8 rgba(255, 255, 255, 0.1);
+  scrollbar-color: rgb(var(--portfolio-border)) transparent;
 }
 
 @keyframes wave-animation {
@@ -202,55 +189,86 @@ button:focus-visible {
 } */
 
 .prose {
-  @apply text-base text-slate-700 dark:text-slate-300 leading-relaxed;
+  --tw-prose-body: rgb(var(--portfolio-text));
+  --tw-prose-headings: rgb(var(--portfolio-text));
+  --tw-prose-links: rgb(var(--portfolio-accent));
+  --tw-prose-code: rgb(var(--portfolio-text));
+  --tw-prose-quotes: rgb(var(--portfolio-text));
+  --tw-prose-hr: rgb(var(--portfolio-border));
+  --tw-prose-bullets: rgb(var(--portfolio-muted));
+  --tw-prose-counters: rgb(var(--portfolio-muted));
+  --tw-prose-bold: rgb(var(--portfolio-text));
+  --tw-prose-captions: rgb(var(--portfolio-muted));
+  color: rgb(var(--portfolio-text));
+  font-family: "Inter Tight", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
 }
-.prose h1 {
-  @apply text-3xl font-inter font-bold mt-6 mb-4 text-slate-950 dark:text-white;
+
+.prose :where(h1, h2, h3, h4, h5, h6) {
+  color: rgb(var(--portfolio-text));
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
-.prose h2 {
-  @apply text-2xl font-inter font-bold mt-5 mb-3 text-slate-950 dark:text-white;
+
+.prose :where(h1) { font-size: 2rem; margin: 2rem 0 1rem; }
+.prose :where(h2) { font-size: 1.65rem; margin: 2rem 0 0.75rem; }
+.prose :where(h3) { font-size: 1.35rem; margin: 1.5rem 0 0.5rem; }
+.prose :where(h4, h5, h6) { font-size: 1.15rem; margin: 1.25rem 0 0.5rem; }
+.prose :where(p, ul, ol) { margin: 0 0 1rem; }
+.prose :where(ul, ol) { padding-left: 1.5rem; }
+.prose :where(ul) { list-style: disc; }
+.prose :where(ol) { list-style: decimal; }
+.prose :where(li) { margin: 0.25rem 0; }
+.prose :where(a) {
+  color: rgb(var(--portfolio-accent));
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.prose h3 {
-  @apply text-xl font-inter font-bold mt-4 mb-2 text-slate-950 dark:text-white;
+.prose :where(a:hover) { color: rgb(var(--portfolio-accent-hover)); }
+.prose :where(blockquote) {
+  margin: 1.5rem 0;
+  border-left: 2px solid rgb(var(--portfolio-text));
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: rgb(var(--portfolio-text));
+  font-style: normal;
 }
-.prose h4 {
-  @apply text-lg font-inter font-bold mt-4 mb-2 text-slate-950 dark:text-white;
+.prose :where(code) {
+  border: 1px solid rgb(var(--portfolio-border));
+  border-radius: 4px;
+  background-color: rgb(var(--portfolio-surface));
+  padding: 0.1rem 0.35rem;
+  color: rgb(var(--portfolio-text));
+  font-size: 0.875em;
 }
-.prose p {
-  @apply mb-4 text-slate-700 dark:text-slate-300;
+.prose :where(code)::before,
+.prose :where(code)::after { content: none; }
+.prose :where(pre) {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border: 1px solid rgb(var(--portfolio-border));
+  border-radius: 6px;
+  background-color: rgb(var(--portfolio-surface));
+  padding: 1rem;
+  color: rgb(var(--portfolio-text));
 }
-.prose a {
-  @apply text-blue-600 dark:text-blue-400 underline hover:text-blue-800 dark:hover:text-blue-300;
+.prose :where(pre code) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
 }
-.prose ul {
-  @apply list-disc list-inside mb-4 pl-4 text-slate-700 dark:text-slate-300;
-}
-.prose ol {
-  @apply list-decimal list-inside mb-4 pl-4 text-slate-700 dark:text-slate-300;
-}
-.prose li {
-  @apply mb-1;
-}
-.prose blockquote {
-  @apply border-l-4 border-blue-500 pl-4 italic text-slate-700 dark:text-slate-300 bg-blue-50/50 dark:bg-slate-900/60 py-2 my-4 rounded-r-md;
-}
-.prose pre {
-  @apply bg-slate-950 text-slate-200 border border-slate-800 p-4 rounded-md overflow-x-auto mb-4;
-}
-.prose code {
-  @apply bg-slate-100 dark:bg-slate-800/80 text-blue-600 dark:text-blue-300 px-1.5 py-0.5 rounded text-sm;
-}
-.prose pre code {
-  @apply bg-transparent text-inherit p-0;
-}
-.prose strong {
-  @apply font-bold text-slate-900 dark:text-white;
-}
-.prose em {
-  @apply italic;
-}
-.prose u {
-  @apply underline;
+.prose :where(strong) { color: rgb(var(--portfolio-text)); font-weight: 700; }
+.prose :where(hr) { border: 0; border-top: 1px solid rgb(var(--portfolio-border)); margin: 2rem 0; }
+
+/* ── Jodit-specific overrides ── */
+.prose .jodit-wysiwyg table,
+.prose [contenteditable] table {
+  width: 100% !important;
+  table-layout: fixed;
 }
 
 /* ── Table styles (Jodit-generated HTML) ── */
@@ -260,71 +278,29 @@ button:focus-visible {
   border-collapse: collapse;
   margin: 1.5rem 0;
   font-size: 0.9rem;
-  display: table;
-  border: 2px solid #0f172a;
-  border-radius: 0.5rem;
 }
-.prose thead {
-  background-color: #0f172a;
-  color: #ffffff;
-}
-.prose th {
-  padding: 0.75rem 1rem;
-  border: 1px solid #0f172a;
-  font-weight: 700;
-  text-align: left;
-  font-family: "Inter Tight", serif;
-  letter-spacing: 0.03em;
-  overflow-wrap: break-word;
-}
+.prose th,
 .prose td {
-  padding: 0.6rem 1rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid rgb(var(--portfolio-border));
+  padding: 0.6rem 0.8rem;
   text-align: left;
   vertical-align: top;
   overflow-wrap: break-word;
 }
-:is(.dark .prose) table {
-  border-color: #334155;
+.prose th {
+  background-color: rgb(var(--portfolio-surface));
+  color: rgb(var(--portfolio-text));
+  font-weight: 700;
 }
-:is(.dark .prose) thead {
-  background-color: #1e293b;
-}
-:is(.dark .prose) th {
-  border-color: #334155;
-}
-:is(.dark .prose) td {
-  border-color: #334155;
-  color: #cbd5e1;
-}
-.prose tr:nth-child(even) td {
-  background-color: #f8fafc;
-}
-:is(.dark .prose) tr:nth-child(even) td {
-  background-color: rgba(15, 23, 42, 0.6);
-}
-.prose tr:hover td {
-  background-color: #eff6ff;
-}
-:is(.dark .prose) tr:hover td {
-  background-color: rgba(30, 41, 59, 0.6);
-}
-
-/* ── Jodit-specific overrides ── */
-.prose .jodit-wysiwyg table,
-.prose [contenteditable] table {
-  width: 100% !important;
-  table-layout: fixed;
-}
+.prose td { color: rgb(var(--portfolio-text)); }
 
 /* ── Image in prose ── */
 .prose img {
-  @apply rounded-lg max-w-full my-4;
-}
-
-/* ── HR divider ── */
-.prose hr {
-  @apply border-0 border-t-2 border-slate-200 dark:border-slate-800 my-8;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+  border: 1px solid rgb(var(--portfolio-border));
+  border-radius: 4px;
 }
 
 /* ── Strikethrough ── */
@@ -339,27 +315,17 @@ button:focus-visible {
 
 /* ── Inline Word Highlight ── */
 .prose mark {
-  background-color: #fef08a;
-  color: #0f172a;
+  background-color: rgb(var(--portfolio-surface));
+  color: rgb(var(--portfolio-text));
   padding: 0.1em 0.3em;
-  border-radius: 0.25rem;
-}
-
-:is(.dark .prose) mark {
-  background-color: rgba(250, 204, 21, 0.25);
-  color: #fef08a;
+  border-radius: 4px;
 }
 
 /* ── Full-Line Highlight ── */
 .prose .highlight-line {
-  background-color: #eff6ff;
-  border-left: 4px solid #3b82f6;
+  background-color: rgb(var(--portfolio-surface));
+  border-left: 2px solid rgb(var(--portfolio-accent));
   padding: 0.65rem 1rem;
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: 0 4px 4px 0;
   margin: 0.75rem 0;
-}
-
-:is(.dark .prose) .highlight-line {
-  background-color: rgba(59, 130, 246, 0.12);
-  border-left-color: #60a5fa;
 }

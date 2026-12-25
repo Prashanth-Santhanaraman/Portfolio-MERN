@@ -44,15 +44,14 @@ function TocItem({
   return (
     <li className="relative">
       <div
-        className={`group flex items-start gap-1.5 rounded-lg transition-colors duration-150 ${
+        className={`group flex items-start gap-1.5 border-l-2 transition-colors duration-150 motion-reduce:transition-none ${
           isActive
-            ? "bg-blue-50/90 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300"
+            ? "border-accent text-ink"
             : isAncestorOfActive
-            ? "text-slate-900 dark:text-slate-100"
-            : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/50"
+            ? "border-transparent text-ink"
+            : "border-transparent text-muted hover:text-ink"
         }`}
       >
-        {/* Expand/Collapse chevron for parent topics */}
         {hasChildren ? (
           <button
             type="button"
@@ -62,7 +61,7 @@ function TocItem({
             }}
             aria-label={isCollapsed ? `Expand ${node.text}` : `Collapse ${node.text}`}
             aria-expanded={!isCollapsed}
-            className="mt-1.5 ml-1 p-0.5 rounded hover:bg-slate-200/70 dark:hover:bg-slate-700/60 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors shrink-0"
+            className="mt-1.5 ml-1 rounded p-0.5 text-muted transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none shrink-0"
           >
             {isCollapsed ? (
               <LuChevronRight className="w-3.5 h-3.5" />
@@ -73,11 +72,7 @@ function TocItem({
         ) : (
           <span
             aria-hidden="true"
-            className={`mt-2.5 ml-2.5 w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${
-              isActive
-                ? "bg-blue-600 dark:bg-blue-400 ring-2 ring-blue-500/25"
-                : "bg-slate-300 dark:bg-slate-700 group-hover:bg-blue-400"
-            }`}
+            className="mt-2.5 ml-2.5 h-1 w-1 shrink-0 bg-line"
           />
         )}
 
@@ -87,21 +82,20 @@ function TocItem({
             e.preventDefault();
             onNavigate(node.id);
           }}
-          className={`flex-1 py-1.5 pr-2.5 leading-snug break-words transition-colors ${
+          className={`flex-1 py-1.5 pr-2.5 leading-snug break-words transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none ${
             depth === 0
-              ? "text-[13px] font-semibold"
+              ? "text-sm font-medium"
               : depth === 1
-              ? "text-xs font-medium"
-              : "text-[11.5px] font-normal"
+              ? "text-[13px]"
+              : "text-xs"
           } ${isActive ? "font-semibold" : ""}`}
         >
           {node.text}
         </a>
       </div>
 
-      {/* Recursive nested sub-topics */}
       {hasChildren && !isCollapsed && (
-        <ul className="mt-0.5 ml-3 pl-2.5 border-l border-slate-200/90 dark:border-slate-800/90 space-y-0.5">
+        <ul className="mt-0.5 ml-3 space-y-0.5 border-l border-line pl-2.5">
           {node.children.map((child) => (
             <TocItem
               key={child.id}
@@ -169,7 +163,10 @@ export default function TableOfContents({
     } else {
       const el = document.getElementById(id);
       if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth";
+        el.scrollIntoView({ behavior, block: "start" });
       }
     }
   };
@@ -179,29 +176,24 @@ export default function TableOfContents({
   return (
     <nav
       aria-label="Table of Contents"
-      className={`rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl shadow-lg shadow-slate-900/5 dark:shadow-slate-950/30 overflow-hidden ${
+      className={`overflow-hidden rounded-md border border-line bg-surface ${
         isInline ? "mb-8" : ""
       }`}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/90">
+      <div className="flex items-center justify-between gap-2 border-b border-line bg-surface px-4 py-3">
         <button
           type="button"
           onClick={() => isInline && setIsCardOpen((prev) => !prev)}
-          className={`flex items-center gap-2 text-left ${
+          className={`flex items-center gap-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 ${
             isInline ? "cursor-pointer flex-1" : "cursor-default"
           }`}
           aria-expanded={isInline ? isCardOpen : true}
         >
-          <span className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-800/60 flex items-center justify-center shrink-0">
-            <LuListTree className="w-3.5 h-3.5" />
-          </span>
-          <span className="font-unbounded text-xs font-bold tracking-wider uppercase text-slate-800 dark:text-slate-100">
+          <LuListTree className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+          <span className="font-mono text-xs font-medium uppercase tracking-wider text-ink">
             Contents
           </span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-            {totalCount}
-          </span>
+          <span className="font-mono text-xs text-muted">{totalCount}</span>
         </button>
 
         <div className="flex items-center gap-1">
@@ -211,9 +203,9 @@ export default function TableOfContents({
               onClick={handleToggleAllBranches}
               title={allCollapsed ? "Expand all sub-topics" : "Collapse all sub-topics"}
               aria-label={allCollapsed ? "Expand all sub-topics" : "Collapse all sub-topics"}
-              className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+              className="rounded p-1.5 text-muted transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
             >
-              <LuChevronsUpDown className="w-3.5 h-3.5" />
+              <LuChevronsUpDown className="h-3.5 w-3.5" />
             </button>
           )}
 
@@ -222,22 +214,21 @@ export default function TableOfContents({
               type="button"
               onClick={() => setIsCardOpen((prev) => !prev)}
               aria-label={isCardOpen ? "Hide table of contents" : "Show table of contents"}
-              className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+              className="rounded p-1.5 text-muted transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
             >
               {isCardOpen ? (
-                <LuChevronDown className="w-4 h-4" />
+                <LuChevronDown className="h-4 w-4" />
               ) : (
-                <LuChevronRight className="w-4 h-4" />
+                <LuChevronRight className="h-4 w-4" />
               )}
             </button>
           )}
         </div>
       </div>
 
-      {/* Tree List */}
       {(!isInline || isCardOpen) && (
         <div
-          className={`p-3 overflow-y-auto custom-scrollbar ${
+          className={`custom-scrollbar overflow-y-auto p-3 ${
             isInline ? "max-h-80" : "max-h-[calc(100vh-11rem)]"
           }`}
         >
