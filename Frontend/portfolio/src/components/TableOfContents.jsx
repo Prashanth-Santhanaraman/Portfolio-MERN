@@ -44,7 +44,7 @@ function TocItem({
   return (
     <li className="relative">
       <div
-        className={`group flex items-start gap-1.5 border-l-2 transition-colors duration-150 motion-reduce:transition-none ${
+        className={`group flex min-w-0 items-start gap-1.5 border-l-2 transition-colors duration-150 motion-reduce:transition-none ${
           isActive
             ? "border-accent text-ink"
             : isAncestorOfActive
@@ -61,7 +61,7 @@ function TocItem({
             }}
             aria-label={isCollapsed ? `Expand ${node.text}` : `Collapse ${node.text}`}
             aria-expanded={!isCollapsed}
-            className="mt-1.5 ml-1 rounded p-0.5 text-muted transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none shrink-0"
+            className="mt-1.5 ml-1 min-h-11 min-w-11 shrink-0 rounded p-0.5 text-muted transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
           >
             {isCollapsed ? (
               <LuChevronRight className="w-3.5 h-3.5" />
@@ -82,7 +82,7 @@ function TocItem({
             e.preventDefault();
             onNavigate(node.id);
           }}
-          className={`flex-1 py-1.5 pr-2.5 leading-snug break-words transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none ${
+          className={`flex min-h-11 min-w-0 flex-1 items-center py-1.5 pr-2.5 leading-snug break-words [overflow-wrap:anywhere] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none ${
             depth === 0
               ? "text-sm font-medium"
               : depth === 1
@@ -95,7 +95,7 @@ function TocItem({
       </div>
 
       {hasChildren && !isCollapsed && (
-        <ul className="mt-0.5 ml-3 space-y-0.5 border-l border-line pl-2.5">
+        <ul className="mt-0.5 ml-3 min-w-0 space-y-0.5 border-l border-line pl-2.5">
           {node.children.map((child) => (
             <TocItem
               key={child.id}
@@ -180,20 +180,20 @@ export default function TableOfContents({
         isInline ? "mb-8" : ""
       }`}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-line bg-surface px-4 py-3">
+      <div className="flex min-w-0 items-center justify-between gap-2 border-b border-line bg-surface px-4 py-3">
         <button
           type="button"
           onClick={() => isInline && setIsCardOpen((prev) => !prev)}
-          className={`flex items-center gap-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 ${
+          className={`flex min-h-11 min-w-0 items-center gap-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 ${
             isInline ? "cursor-pointer flex-1" : "cursor-default"
           }`}
           aria-expanded={isInline ? isCardOpen : true}
         >
           <LuListTree className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
-          <span className="font-mono text-xs font-medium uppercase tracking-wider text-ink">
+          <span className="min-w-0 font-mono text-xs font-medium uppercase tracking-wider text-ink">
             Contents
           </span>
-          <span className="font-mono text-xs text-muted">{totalCount}</span>
+          <span className="min-w-0 font-mono text-xs text-muted">{totalCount}</span>
         </button>
 
         <div className="flex items-center gap-1">
@@ -203,7 +203,7 @@ export default function TableOfContents({
               onClick={handleToggleAllBranches}
               title={allCollapsed ? "Expand all sub-topics" : "Collapse all sub-topics"}
               aria-label={allCollapsed ? "Expand all sub-topics" : "Collapse all sub-topics"}
-              className="rounded p-1.5 text-muted transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+              className="min-h-11 min-w-11 rounded p-1.5 text-muted transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
             >
               <LuChevronsUpDown className="h-3.5 w-3.5" />
             </button>
@@ -214,7 +214,7 @@ export default function TableOfContents({
               type="button"
               onClick={() => setIsCardOpen((prev) => !prev)}
               aria-label={isCardOpen ? "Hide table of contents" : "Show table of contents"}
-              className="rounded p-1.5 text-muted transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+              className="min-h-11 min-w-11 rounded p-1.5 text-muted transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
             >
               {isCardOpen ? (
                 <LuChevronDown className="h-4 w-4" />
@@ -229,7 +229,7 @@ export default function TableOfContents({
       {(!isInline || isCardOpen) && (
         <div
           className={`custom-scrollbar overflow-y-auto p-3 ${
-            isInline ? "max-h-80" : "max-h-[calc(100vh-11rem)]"
+            isInline ? "max-h-72" : "max-h-[calc(100dvh-11rem)]"
           }`}
         >
           <ul className="space-y-1">

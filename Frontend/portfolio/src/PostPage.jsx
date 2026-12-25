@@ -189,30 +189,30 @@ export default function PostPage() {
 
   if (isLoading) {
     return (
-      <main className="portfolio-home min-h-screen bg-bg px-4 pt-8 pb-24 font-sans text-ink sm:px-6 lg:px-8 motion-safe:animate-fade-in-up motion-reduce:animate-none">
-        <div className="mx-auto max-w-6xl animate-pulse motion-reduce:animate-none">
-          <div className="mb-8 flex items-center justify-between border-b border-line pb-4">
-            <div className="h-4 w-28 rounded bg-line" />
-            <div className="h-8 w-32 rounded bg-line" />
+      <main className="portfolio-home min-h-dvh w-full overflow-x-clip bg-bg px-4 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] font-sans text-ink sm:px-6 lg:px-8 motion-safe:animate-fade-in-up motion-reduce:animate-none">
+        <div className="mx-auto w-full max-w-6xl animate-pulse motion-reduce:animate-none">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line pb-4">
+            <div className="h-4 w-28 max-w-full rounded bg-line" />
+            <div className="h-8 w-32 max-w-full rounded bg-line" />
           </div>
           <div className="mb-8 grid gap-6 border-b border-line pb-8 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-12">
-            <div className="space-y-3 border-b border-line pb-4 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6">
+            <div className="hidden min-w-0 space-y-3 border-b border-line pb-4 lg:block lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6">
               <div className="h-4 w-20 rounded bg-line" />
               <div className="h-4 w-28 rounded bg-line" />
               <div className="h-4 w-24 rounded bg-line" />
             </div>
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               <div className="h-12 w-4/5 rounded bg-line sm:h-16" />
               <div className="h-4 w-36 rounded bg-line" />
             </div>
           </div>
-          <div className="mb-8 grid h-64 grid-cols-1 gap-6 rounded border border-line bg-line sm:h-80 lg:h-[420px]" />
+          <div className="mb-8 h-52 w-full max-w-full rounded border border-line bg-line sm:h-72 md:h-96" />
           <div className="mb-10 space-y-3 border-y border-line py-6">
             <div className="h-5 w-full rounded bg-line" />
             <div className="h-5 w-11/12 rounded bg-line" />
             <div className="h-5 w-4/5 rounded bg-line" />
           </div>
-          <div className="max-w-[68ch] space-y-3 pt-4">
+          <div className="min-w-0 max-w-full space-y-3 pt-4">
             <div className="h-4 w-full rounded bg-line" />
             <div className="h-4 w-11/12 rounded bg-line" />
             <div className="h-4 w-4/5 rounded bg-line" />
@@ -226,18 +226,18 @@ export default function PostPage() {
 
   if (!postInfo) {
     return (
-      <main className="portfolio-home min-h-screen bg-bg px-4 py-24 font-sans text-ink sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl py-12 sm:py-16">
+      <main className="portfolio-home min-h-dvh w-full overflow-x-clip bg-bg px-4 py-24 font-sans text-ink sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-4xl py-12 sm:py-16">
           <p className="mb-4 font-mono text-xs uppercase tracking-wider text-muted">404</p>
-          <h1 className="mb-3 font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+          <h1 className="mb-3 break-words font-display text-3xl font-bold leading-[1.1] tracking-tight text-ink [overflow-wrap:anywhere] text-balance sm:text-4xl">
             Blog Post Not Found
           </h1>
-          <p className="mb-8 max-w-lg text-base text-muted">
+          <p className="mb-8 max-w-lg break-words text-pretty text-base text-muted [overflow-wrap:anywhere]">
             The article you are looking for may have been moved, removed, or is currently unpublished.
           </p>
           <Link
             to="/blogs"
-            className="inline-flex items-center gap-2 rounded bg-accent px-5 py-3 font-mono text-xs uppercase tracking-wider text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded bg-accent px-5 py-3 font-mono text-xs uppercase tracking-wider text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none sm:w-auto"
           >
             <LuArrowLeft aria-hidden="true" />
             <span>Return to Blogs</span>
@@ -254,34 +254,37 @@ export default function PostPage() {
         style={{ width: `${readProgress}%` }}
       />
 
-      <main className="portfolio-home min-h-screen bg-bg font-sans text-ink">
+      <main className="portfolio-home min-h-dvh w-full overflow-x-clip bg-bg pb-[max(1.5rem,env(safe-area-inset-bottom))] font-sans text-ink">
         <article
-          className={`mx-auto px-4 pt-6 pb-28 sm:px-6 lg:px-8 ${
+          className={`mx-auto w-full px-4 pt-6 pb-28 sm:px-6 lg:px-8 ${
             tocTree.length > 0 ? "max-w-6xl" : "max-w-4xl"
           }`}
         >
           <nav
             aria-label="Breadcrumb and quick actions"
-            className="mb-8 flex items-center justify-between gap-3 border-b border-line pb-4"
+            className="mb-8 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line pb-4"
           >
             <Link
               to="/blogs"
-              className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+              className="group inline-flex min-h-11 min-w-0 shrink-0 items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
             >
               <LuArrowLeft className="transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none" />
-              <span>Back to Blogs</span>
+              <span className="sm:hidden">Back</span>
+              <span className="hidden sm:inline">Back to Blogs</span>
             </Link>
 
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <button
+                type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 rounded border border-line px-3 py-2 font-mono text-xs uppercase tracking-wider text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+                aria-label="Copy link to blog post"
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded border border-line px-3 py-2 font-mono text-xs uppercase tracking-wider text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
                 title="Copy link to blog post"
               >
                 {copied ? (
                   <>
                     <LuCheck className="text-accent" />
-                    <span className="text-accent">Copied!</span>
+                    <span className="hidden text-accent sm:inline">Copied!</span>
                   </>
                 ) : (
                   <>
@@ -292,8 +295,10 @@ export default function PostPage() {
               </button>
 
               <button
+                type="button"
                 onClick={handleShare}
-                className="inline-flex items-center gap-1.5 rounded bg-accent px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+                aria-label="Share this article"
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded bg-accent px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
                 title="Share this article"
               >
                 <LuShare2 aria-hidden="true" />
@@ -303,15 +308,15 @@ export default function PostPage() {
           </nav>
 
           <header className="mb-8">
-            <div className="grid gap-6 border-b border-line pb-7 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-12">
-              <div className="flex flex-col divide-y divide-line border-y border-line font-mono text-xs uppercase tracking-wider text-muted lg:self-start">
-                <span className="py-2 text-ink">
+            <div className="grid min-w-0 gap-6 border-b border-line pb-7 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-12">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-wide text-muted sm:border-y sm:border-line sm:divide-x sm:divide-line lg:flex-col lg:items-stretch lg:self-start lg:gap-0 lg:divide-x-0 lg:divide-y">
+                <span className="min-w-0 break-words py-2 text-ink [overflow-wrap:anywhere] sm:pr-4 lg:pr-0">
                   {blogIndex !== null
                     ? `BLOG ${String(blogIndex).padStart(2, "0")}`
                     : "BLOG"}
                 </span>
                 {postInfo.publishedAt && (
-                  <span className="py-2">
+                  <span className="min-w-0 break-words py-2 [overflow-wrap:anywhere] sm:px-4 lg:px-0">
                     {new Date(postInfo.publishedAt).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -319,34 +324,34 @@ export default function PostPage() {
                     })}
                   </span>
                 )}
-                <span className="py-2">{readingTime} MIN READ</span>
-                <span className="py-2">TECH DEEP DIVE</span>
+                <span className="min-w-0 break-words py-2 [overflow-wrap:anywhere] sm:px-4 lg:px-0">{readingTime} MIN READ</span>
+                <span className="min-w-0 break-words py-2 [overflow-wrap:anywhere] sm:px-4 lg:px-0">TECH DEEP DIVE</span>
               </div>
 
-              <h1 className="font-display text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-6xl">
+              <h1 className="min-w-0 break-words font-display text-3xl font-bold leading-[1.1] tracking-tight text-ink [overflow-wrap:anywhere] text-balance sm:text-5xl lg:text-6xl">
                 {postInfo.title}
               </h1>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-5">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded border border-line font-display text-sm font-bold text-ink">
+            <div className="flex flex-col items-start gap-3 border-b border-line py-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 min-w-0 items-center justify-center rounded border border-line font-display text-sm font-bold text-ink">
                   P
                 </div>
-                <div>
-                  <p className="text-sm font-medium text-ink">Prashanth Santhanaraman</p>
+                <div className="min-w-0">
+                  <p className="break-words text-sm font-medium text-ink [overflow-wrap:anywhere]">Prashanth Santhanaraman</p>
                   <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted">
                     Full Stack MERN Developer
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-wider">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs uppercase tracking-wider">
                 <a
                   href="https://www.linkedin.com/in/prashanth-santhanaraman/"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-muted underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+                  className="inline-flex min-h-11 min-w-0 items-center text-muted underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
                   title="Connect on LinkedIn"
                 >
                   LINKEDIN ↗
@@ -355,7 +360,7 @@ export default function PostPage() {
                   href="https://github.com/prashanth-santhanaraman"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-muted underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+                  className="inline-flex min-h-11 min-w-0 items-center text-muted underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
                   title="GitHub Profile"
                 >
                   GITHUB ↗
@@ -364,17 +369,17 @@ export default function PostPage() {
             </div>
           </header>
 
-          <div className="mb-10 overflow-hidden rounded border border-line bg-surface">
+          <div className="mb-10 w-full max-w-full overflow-hidden rounded border border-line bg-surface">
             <CoverImage
               src={postInfo.imglink}
               alt={postInfo.title}
               index={blogIndex}
-              className="h-64 w-full sm:h-80 md:h-96 lg:h-[420px]"
+              className="h-52 w-full max-w-full sm:h-72 md:h-96"
             />
           </div>
 
           {postInfo.shortdescription && (
-            <p className="mb-10 border-y border-line py-6 text-lg leading-relaxed text-ink sm:py-8 sm:text-xl">
+            <p className="mb-10 break-words border-y border-line py-5 text-base leading-relaxed text-ink [overflow-wrap:anywhere] text-pretty sm:py-8 sm:text-lg lg:text-xl">
               {postInfo.shortdescription}
             </p>
           )}
@@ -395,7 +400,7 @@ export default function PostPage() {
           <div
             className={
               tocTree.length > 0
-                ? "items-start lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-10"
+                ? "min-w-0 items-start lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-10"
                 : ""
             }
           >
@@ -407,13 +412,13 @@ export default function PostPage() {
               </div>
 
               <div
-                className="prose mx-auto max-w-[68ch]"
+                className="prose mx-auto mb-10 w-full min-w-0 max-w-[68ch] break-words [overflow-wrap:anywhere] prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-ink prose-headings:text-balance prose-h1:mt-6 prose-h1:text-2xl prose-h2:mt-6 prose-h2:text-xl prose-h3:mt-6 prose-h3:text-lg prose-ul:pl-5 prose-ol:pl-5 prose-pre:max-w-full prose-pre:overflow-x-auto prose-pre:whitespace-pre prose-pre:rounded-md prose-pre:p-3 prose-pre:text-[13px] prose-code:break-words prose-code:[overflow-wrap:anywhere] sm:prose-lg sm:prose-h1:mt-8 sm:prose-h1:text-3xl sm:prose-h2:mt-8 sm:prose-h2:text-2xl sm:prose-h3:mt-8 sm:prose-h3:text-xl"
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(htmlWithIds) }}
               />
             </div>
 
             {tocTree.length > 0 && (
-              <aside className="sticky top-24 hidden lg:block">
+              <aside className="sticky top-24 hidden min-w-0 lg:block">
                 <TableOfContents
                   tocTree={tocTree}
                   totalCount={flatItems.length}
@@ -425,45 +430,47 @@ export default function PostPage() {
             )}
           </div>
 
-          <section className="mt-14 flex flex-col items-start justify-between gap-5 border-t border-line py-6 sm:flex-row sm:items-center">
-            <h2 className="font-display text-lg font-bold text-ink sm:text-xl">
+          <section className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-line py-6 sm:flex-row sm:items-center">
+            <h2 className="font-display text-balance text-lg font-bold text-ink sm:text-xl">
               Found this article helpful?
             </h2>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
               <button
+                type="button"
                 onClick={handleShare}
-                className="inline-flex items-center gap-2 rounded bg-accent px-4 py-3 font-mono text-xs uppercase tracking-wider text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded bg-accent px-4 py-3 font-mono text-xs uppercase tracking-wider text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none sm:w-auto"
               >
                 <LuShare2 aria-hidden="true" />
                 <span>Share Article</span>
               </button>
               <button
+                type="button"
                 onClick={handleCopyLink}
-                className="font-mono text-xs uppercase tracking-wider text-muted underline underline-offset-4 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+                className="inline-flex min-h-11 w-full items-center justify-center font-mono text-xs uppercase tracking-wider text-muted underline underline-offset-4 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none sm:w-auto"
               >
                 {copied ? "Link Copied!" : "Copy link"}
               </button>
             </div>
           </section>
 
-          <footer className="mt-8 flex flex-col items-start justify-between gap-5 border-t border-line pt-6 sm:flex-row sm:items-center">
-            <div className="space-y-1">
+          <footer className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
+            <div className="min-w-0 space-y-1">
               <span className="block font-mono text-xs uppercase tracking-wider text-ink">
                 &lt;PRASHANTH. /&gt;
               </span>
               <span className="block text-sm text-muted">Tech Blog & Engineering Notes</span>
             </div>
 
-            <div className="flex items-center gap-5 font-mono text-xs uppercase tracking-wider">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs uppercase tracking-wider">
               <Link
                 to="/blogs"
-                className="text-ink underline underline-offset-4 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+                className="inline-flex min-h-11 min-w-0 items-center text-ink underline underline-offset-4 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
               >
                 Explore All Blogs
               </Link>
               <Link
                 to="/projects"
-                className="text-muted underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+                className="inline-flex min-h-11 min-w-0 items-center text-muted underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
               >
                 View Projects
               </Link>
@@ -475,10 +482,11 @@ export default function PostPage() {
           <button
             onClick={() => setMobileTocOpen(true)}
             aria-label="Open table of contents"
-            className="fixed bottom-6 left-6 z-40 inline-flex items-center gap-2 rounded border border-line bg-surface px-3 py-2.5 text-xs font-mono uppercase tracking-wider text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none lg:hidden"
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-40 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded border border-line bg-surface px-3 text-xs font-mono uppercase tracking-wider text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none sm:left-6 lg:hidden"
+            title="Open table of contents"
           >
             <LuListTree aria-hidden="true" />
-            <span>Contents</span>
+            <span className="hidden sm:inline">Contents</span>
           </button>
         )}
 
@@ -488,7 +496,7 @@ export default function PostPage() {
             onClick={() => setMobileTocOpen(false)}
           >
             <div
-              className="flex max-h-[80vh] w-full max-w-md flex-col"
+              className="flex max-h-[80dvh] w-full max-w-md flex-col overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-2 flex justify-end">
@@ -496,7 +504,7 @@ export default function PostPage() {
                   type="button"
                   onClick={() => setMobileTocOpen(false)}
                   aria-label="Close table of contents"
-                  className="rounded border border-line bg-surface p-2 text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+                  className="min-h-11 min-w-11 rounded border border-line bg-surface p-2 text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
                 >
                   <LuX className="h-4 w-4" />
                 </button>
@@ -516,7 +524,7 @@ export default function PostPage() {
           <button
             onClick={scrollToTop}
             aria-label="Scroll back to top"
-            className="fixed bottom-6 right-6 z-40 rounded border border-line bg-surface p-3 text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 min-h-11 min-w-11 rounded border border-line bg-surface p-3 text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none sm:right-6"
           >
             <LuArrowUp className="text-lg" />
           </button>

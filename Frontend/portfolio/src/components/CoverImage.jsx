@@ -15,16 +15,15 @@ export default function CoverImage({ src, alt, className, index }) {
       <div
         className={`relative flex flex-col justify-between overflow-hidden ${background} ${className} p-4`}
       >
-        <span className="font-mono text-xs uppercase tracking-wider text-muted">
+        <span className="max-w-full truncate font-mono text-[11px] uppercase tracking-wider text-muted sm:text-xs">
           POST / {displayIndex}
         </span>
         <span
-          className={`absolute ${numberPosition} select-none font-display font-bold tracking-tighter text-ink`}
-          style={{ fontSize: "clamp(4rem, 15vw, 8rem)", lineHeight: 1 }}
+          className={`absolute ${numberPosition} select-none font-display text-[clamp(3rem,18vw,8rem)] font-bold leading-none tracking-tighter text-ink`}
         >
           {displayIndex}
         </span>
-        <span className="self-end font-mono text-xs uppercase tracking-wider text-muted">
+        <span className="max-w-full truncate self-end font-mono text-[11px] uppercase tracking-wider text-muted sm:text-xs">
           PRASHANTH.
         </span>
       </div>

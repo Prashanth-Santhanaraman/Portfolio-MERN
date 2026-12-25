@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 @layer base {
   .portfolio-home {
     --portfolio-bg: 236 239 241;
@@ -263,6 +269,10 @@ button:focus-visible {
 }
 .prose :where(strong) { color: rgb(var(--portfolio-text)); font-weight: 700; }
 .prose :where(hr) { border: 0; border-top: 1px solid rgb(var(--portfolio-border)); margin: 2rem 0; }
+.prose :where(img, video, iframe, svg) {
+  max-width: 100%;
+  height: auto;
+}
 
 /* ── Jodit-specific overrides ── */
 .prose .jodit-wysiwyg table,
@@ -273,6 +283,9 @@ button:focus-visible {
 
 /* ── Table styles (Jodit-generated HTML) ── */
 .prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   width: 100% !important;
   table-layout: fixed;
   border-collapse: collapse;
@@ -285,7 +298,7 @@ button:focus-visible {
   padding: 0.6rem 0.8rem;
   text-align: left;
   vertical-align: top;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .prose th {
   background-color: rgb(var(--portfolio-surface));

@@ -7,17 +7,13 @@ import getProjectImageUrl from "./utils/projectImage";
 import useDocumentTitle, { formatPageTitle } from "./hooks/useDocumentTitle";
 import {
   LuArrowLeft,
+  LuArrowRight,
   LuArrowUp,
   LuExternalLink,
   LuGithub,
   LuGlobe,
   LuShare2,
   LuCheck,
-  LuClock,
-  LuCalendar,
-  LuSparkles,
-  LuLayers,
-  LuFolderGit2,
 } from "react-icons/lu";
 
 export default function ProjectPostPage() {
@@ -109,7 +105,10 @@ export default function ProjectPostPage() {
   };
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+    window.scrollTo({ top: 0, behavior });
   };
 
   // -------------------------------------------------------------
@@ -117,40 +116,42 @@ export default function ProjectPostPage() {
   // -------------------------------------------------------------
   if (isLoading) {
     return (
-      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 font-inter text-slate-800 dark:text-slate-100 animate-fade-in-up">
-        {/* Ambient background glow */}
-        <div className="absolute top-16 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-500/10 dark:bg-blue-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
-
-        <div className="max-w-3xl mx-auto space-y-8 animate-pulse">
-          {/* Top navigation skeleton */}
-          <div className="flex items-center justify-between">
-            <div className="h-8 w-32 bg-slate-200 dark:bg-slate-800 rounded-full" />
-            <div className="h-8 w-24 bg-slate-200 dark:bg-slate-800 rounded-full" />
+      <main className="portfolio-home min-h-dvh w-full overflow-x-clip bg-bg px-4 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] font-sans text-ink sm:px-6 lg:px-8 motion-safe:animate-fade-in-up motion-reduce:animate-none">
+        <div className="mx-auto w-full max-w-4xl space-y-8 animate-pulse motion-reduce:animate-none">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line pb-4">
+            <div className="h-5 w-32 max-w-full rounded bg-line" />
+            <div className="h-8 w-24 max-w-full rounded bg-line" />
           </div>
 
-          {/* Badge & Title Skeleton */}
-          <div className="space-y-4">
-            <div className="h-6 w-28 bg-slate-200 dark:bg-slate-800 rounded-full" />
-            <div className="h-12 w-4/5 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
-            <div className="h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded-full" />
+          <div className="grid gap-6 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-10">
+            <div className="hidden min-w-0 space-y-3 lg:block lg:border-r lg:border-line lg:pr-6">
+              <div className="h-4 w-28 rounded bg-line" />
+              <div className="h-4 w-36 rounded bg-line" />
+              <div className="h-4 w-24 rounded bg-line" />
+            </div>
+            <div className="min-w-0 space-y-3">
+              <div className="h-10 w-4/5 rounded bg-line sm:h-12" />
+              <div className="h-10 w-3/5 rounded bg-line sm:h-12" />
+            </div>
           </div>
 
-          {/* Hero Image Skeleton */}
-          <div className="w-full h-72 sm:h-96 bg-slate-200 dark:bg-slate-800 rounded-3xl" />
+          <div className="h-52 w-full max-w-full rounded border border-line bg-line sm:h-72 md:h-96" />
 
-          {/* Summary Box Skeleton */}
-          <div className="h-24 w-full bg-slate-200 dark:bg-slate-800 rounded-2xl" />
+          <div className="space-y-3 border-y border-line py-5">
+            <div className="h-3 w-24 rounded bg-line" />
+            <div className="h-5 w-full rounded bg-line sm:h-6" />
+            <div className="h-5 w-4/5 rounded bg-line sm:h-6" />
+          </div>
 
-          {/* Content lines */}
           <div className="space-y-3 pt-4">
-            <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded-full w-full" />
-            <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded-full w-11/12" />
-            <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded-full w-4/5" />
-            <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded-full w-full" />
-            <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded-full w-3/4" />
+            <div className="h-4 w-full rounded bg-line" />
+            <div className="h-4 w-11/12 rounded bg-line" />
+            <div className="h-4 w-4/5 rounded bg-line" />
+            <div className="h-4 w-full rounded bg-line" />
+            <div className="h-4 w-3/4 rounded bg-line" />
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -159,26 +160,24 @@ export default function ProjectPostPage() {
   // -------------------------------------------------------------
   if (!postInfo) {
     return (
-      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-24 font-inter text-slate-800 dark:text-slate-100">
-        <div className="text-center py-16 px-6 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md max-w-lg mx-auto shadow-xl">
-          <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-5 border border-amber-200/70 dark:border-amber-800/60">
-            <LuFolderGit2 className="text-2xl" />
-          </div>
-          <h2 className="font-unbounded text-2xl font-bold text-slate-900 dark:text-white mb-2">
+      <main className="portfolio-home min-h-dvh w-full overflow-x-clip bg-bg px-4 py-24 font-sans text-ink sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-4xl">
+          <p className="mb-4 font-mono text-xs uppercase tracking-wider text-muted">404</p>
+          <h1 className="mb-3 break-words font-display text-3xl font-bold leading-[1.1] tracking-tight text-ink [overflow-wrap:anywhere] text-balance sm:text-4xl">
             Project Not Found
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-8 max-w-sm mx-auto">
+          </h1>
+          <p className="mb-8 max-w-lg break-words text-pretty text-sm leading-relaxed text-muted [overflow-wrap:anywhere]">
             The project case study you are looking for may have been removed, archived, or is currently unpublished.
           </p>
           <Link
             to="/projects"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs tracking-wider uppercase hover:bg-blue-600 dark:hover:bg-blue-400 dark:hover:text-white transition-all shadow-md"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded bg-accent px-5 py-3 font-mono text-xs uppercase tracking-wider text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none sm:w-auto"
           >
-            <LuArrowLeft className="text-sm" />
             <span>Return to Projects</span>
+            <LuArrowRight aria-hidden="true" className="text-sm" />
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -187,50 +186,42 @@ export default function ProjectPostPage() {
   // -------------------------------------------------------------
   return (
     <>
-      {/* ── High-Tech Glowing Progress Bar ── */}
       <div
-        className="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 z-50 transition-all duration-150 shadow-[0_0_12px_rgba(59,130,246,0.7)]"
+        className="fixed left-0 top-0 z-50 h-[2px] bg-accent transition-all duration-150 motion-reduce:transition-none"
         style={{ width: `${readProgress}%` }}
       />
 
-      <div className="relative min-h-screen text-slate-800 dark:text-slate-100 font-inter">
-        {/* Ambient atmospheric gradients */}
-        <div className="absolute top-10 left-1/4 -translate-x-1/2 w-96 h-96 bg-blue-500/10 dark:bg-blue-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
-        <div className="absolute top-48 right-1/4 w-80 h-80 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
-
-        <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28">
-
-          {/* ──────────────────────────────────────────────────────── */}
-          {/* ── TOP ACTION BAR & BREADCRUMB ──────────────────────── */}
-          {/* ──────────────────────────────────────────────────────── */}
+      <main className="portfolio-home min-h-dvh w-full overflow-x-clip bg-bg pb-[max(1.5rem,env(safe-area-inset-bottom))] font-sans text-ink motion-safe:animate-fade-in-up motion-reduce:animate-none">
+        <article className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[max(7rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb and quick actions"
-            className="flex items-center justify-between gap-3 mb-8 pb-4 border-b border-slate-200/70 dark:border-slate-800/70"
+            className="mb-8 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line pb-4"
           >
-            {/* Back link */}
             <Link
               to="/projects"
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white/80 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800/90 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/30 backdrop-blur-md transition-all shadow-xs group"
+              className="group inline-flex min-h-11 min-w-0 shrink-0 items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
             >
-              <LuArrowLeft className="text-sm group-hover:-translate-x-1 transition-transform" />
-              <span>Back to Projects</span>
+              <LuArrowLeft aria-hidden="true" className="text-sm transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+              <span className="sm:hidden">Back</span>
+              <span className="hidden sm:inline">Back to Projects</span>
             </Link>
 
-            {/* Quick Share / Link buttons */}
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <button
+                type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800/90 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 backdrop-blur-md transition-all shadow-xs"
+                aria-label="Copy link to project"
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded border border-line px-3 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
                 title="Copy link to project"
               >
                 {copied ? (
                   <>
-                    <LuCheck className="text-emerald-500 text-sm" />
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Copied!</span>
+                    <LuCheck aria-hidden="true" className="text-sm text-accent" />
+                    <span className="hidden font-semibold text-accent sm:inline">Copied!</span>
                   </>
                 ) : (
                   <>
-                    <LuShare2 className="text-sm" />
+                    <LuShare2 aria-hidden="true" className="text-sm" />
                     <span className="hidden sm:inline">Share</span>
                   </>
                 )}
@@ -241,29 +232,25 @@ export default function ProjectPostPage() {
                   href={linkDetails.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 shadow-sm shadow-blue-500/25 transition-all group"
+                  aria-label={linkDetails.isGithub ? "Open GitHub Repository" : "Open Live Application"}
+                  title={linkDetails.isGithub ? "Open GitHub Repository" : "Open Live Application"}
+                  className="group inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded bg-accent px-3.5 text-xs font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
                 >
-                  <linkDetails.icon className="text-xs group-hover:scale-110 transition-transform" />
+                  <linkDetails.icon aria-hidden="true" className="text-xs" />
                   <span className="hidden sm:inline">{linkDetails.shortLabel}</span>
-                  <LuExternalLink className="text-[10px] opacity-80" />
+                  <LuExternalLink aria-hidden="true" className="text-[10px]" />
                 </a>
               )}
             </div>
           </nav>
 
-          {/* ──────────────────────────────────────────────────────── */}
-          {/* ── PROJECT HEADER & TITLE ────────────────────────────── */}
-          {/* ──────────────────────────────────────────────────────── */}
-          <header className="space-y-4 mb-8">
-            {/* Meta Pills: Project #, Status, Read Time */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold font-unbounded tracking-wider uppercase bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/70">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse" />
+          <header className="mb-8 grid min-w-0 gap-5 sm:gap-6 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-10">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-wide text-muted sm:border-y sm:border-line sm:divide-x sm:divide-line lg:flex-col lg:items-stretch lg:self-start lg:gap-0 lg:divide-x-0 lg:divide-y lg:border-r lg:border-y-0 lg:pr-6">
+              <p className="min-w-0 break-words py-2 text-ink [overflow-wrap:anywhere] sm:pr-4 lg:pr-0">
                 {projectIndex !== null
-                  ? `Project #${String(projectIndex).padStart(2, "0")}`
-                  : "Case Study"}
-              </span>
-
+                  ? `PROJECT ${String(projectIndex).padStart(2, "0")}`
+                  : "CASE STUDY"}
+              </p>
               {/* {postInfo.status && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
                   <span
@@ -277,122 +264,73 @@ export default function ProjectPostPage() {
                   {postInfo.status}
                 </span>
               )} */}
-
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100/70 dark:bg-slate-800/50">
-                <LuClock className="text-xs text-slate-400" />
-                <span>{readingTime} min read</span>
-              </span>
-
               {postInfo.createdAt && (
-                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100/70 dark:bg-slate-800/50">
-                  <LuCalendar className="text-xs text-slate-400" />
-                  <span>
-                    {new Date(postInfo.createdAt).toLocaleDateString("en-US", {
+                <p className="min-w-0 break-words py-2 [overflow-wrap:anywhere] sm:px-4 lg:px-0">
+                  {new Date(postInfo.createdAt).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
                       year: "numeric",
-                    })}
-                  </span>
-                </span>
+                  })}
+                </p>
               )}
+              <p className="min-w-0 break-words py-2 [overflow-wrap:anywhere] sm:px-4 lg:px-0">{readingTime} MIN READ</p>
             </div>
 
-            {/* Main Title */}
-            <h1 className="font-unbounded text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-950 dark:text-white leading-[1.18]">
+            <h1 className="min-w-0 break-words font-display text-3xl font-bold leading-[1.1] tracking-tight text-ink [overflow-wrap:anywhere] text-balance sm:text-5xl lg:text-6xl">
               {postInfo.title}
             </h1>
-
-            {/* Accent Gradient Line */}
-            <div className="h-1 w-20 rounded-full bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400" />
           </header>
 
-          {/* ──────────────────────────────────────────────────────── */}
-          {/* ── HERO IMAGE SHOWCASE ───────────────────────────────── */}
-          {/* ──────────────────────────────────────────────────────── */}
-          <div className="relative w-full overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl shadow-2xl shadow-slate-900/5 dark:shadow-slate-950/50 mb-10 group">
-            <CoverImage
-              src={getProjectImageUrl(postInfo.imglink)}
-              alt={postInfo.title}
-              index={projectIndex ?? postInfo.title}
-              className="w-full h-64 sm:h-80 md:h-[26rem] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-            />
-            {/* Subtle bottom gradient protection overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-950/10 to-transparent pointer-events-none" />
-
-            {/* Bottom floating badge inside image */}
-            <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-2">
-              <div className="px-3.5 py-1.5 rounded-xl bg-slate-950/70 backdrop-blur-md border border-white/20 text-white text-xs font-semibold flex items-center gap-2 shadow-lg">
-                <LuLayers className="text-blue-400 text-sm" />
-                <span className="font-unbounded tracking-wider uppercase text-[11px]">
-                  Engineered by Prashanth
-                </span>
-              </div>
+          <figure className="mb-10 min-w-0">
+            <div className="w-full max-w-full overflow-hidden rounded border border-line bg-surface">
+              <CoverImage
+                src={getProjectImageUrl(postInfo.imglink)}
+                alt={postInfo.title}
+                index={projectIndex ?? postInfo.title}
+                className="h-52 w-full max-w-full sm:h-72 md:h-96"
+              />
             </div>
-          </div>
+            <figcaption className="mt-2 break-words font-mono text-xs uppercase tracking-wider text-muted [overflow-wrap:anywhere]">
+              FIG. 01 — {postInfo.title}
+            </figcaption>
+          </figure>
 
-          {/* ──────────────────────────────────────────────────────── */}
-          {/* ── SHORT SUMMARY / EXECUTIVE HIGHLIGHT ───────────────── */}
-          {/* ──────────────────────────────────────────────────────── */}
           {postInfo.shortdescription && (
-            <div className="relative rounded-2xl bg-gradient-to-r from-blue-50/80 via-indigo-50/50 to-cyan-50/40 dark:from-slate-900/90 dark:via-slate-900/60 dark:to-blue-950/30 border border-blue-200/70 dark:border-blue-900/50 p-5 sm:p-6 mb-10 shadow-sm">
-              <div className="flex items-start gap-4">
-                <div className="w-9 h-9 rounded-xl bg-blue-600/10 dark:bg-blue-400/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
-                  <LuSparkles className="text-lg" />
-                </div>
-                <div className="space-y-1">
-                  <p className="font-unbounded text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-                    Executive Overview
-                  </p>
-                  <p className="text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed font-medium font-inter">
-                    {postInfo.shortdescription}
-                  </p>
-                </div>
-              </div>
-            </div>
+            <section className="mb-10 border-y border-line py-5 sm:py-6">
+              <p className="mb-3 font-mono text-xs uppercase tracking-wider text-muted">
+                Overview
+              </p>
+              <p className="break-words font-sans text-base leading-relaxed text-ink [overflow-wrap:anywhere] text-pretty sm:text-lg lg:text-xl">
+                {postInfo.shortdescription}
+              </p>
+            </section>
           )}
 
-          {/* Section Divider */}
-          <div className="flex items-center gap-4 mb-10">
-            <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800" />
-            <span className="text-[11px] font-unbounded font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-              Deep Dive & Architecture
-            </span>
-            <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800" />
+          <div className="mb-6 border-t border-line pt-3">
+            <p className="font-mono text-xs uppercase tracking-wider text-muted">
+              Deep Dive &amp; Architecture
+            </p>
           </div>
 
-          {/* ──────────────────────────────────────────────────────── */}
-          {/* ── PROJECT CONTENT (RICH TEXT HTML) ──────────────────── */}
-          {/* ──────────────────────────────────────────────────────── */}
           <div
-            className="prose prose-slate dark:prose-invert max-w-none 
-              prose-headings:font-unbounded prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-950 dark:prose-headings:text-white
-              prose-h1:text-2xl sm:prose-h1:text-3xl prose-h1:mt-8 prose-h1:mb-4
-              prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-3
-              prose-h3:text-lg sm:prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-2
-              prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-p:leading-relaxed prose-p:text-base sm:prose-p:text-lg
-              prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:font-medium hover:prose-a:underline
-              prose-ul:text-slate-700 dark:prose-ul:text-slate-300 prose-li:my-1.5
-              prose-blockquote:border-l-4 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50/50 dark:prose-blockquote:bg-slate-900/60 prose-blockquote:py-2 prose-blockquote:px-5 prose-blockquote:rounded-r-xl prose-blockquote:italic
-              prose-code:text-blue-600 dark:prose-code:text-blue-300 prose-code:bg-slate-100 dark:prose-code:bg-slate-800/80 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none
-              prose-pre:bg-slate-950 prose-pre:text-slate-200 prose-pre:border prose-pre:border-slate-800 prose-pre:rounded-2xl
-              prose-img:rounded-2xl prose-img:border prose-img:border-slate-200 dark:prose-img:border-slate-800 prose-img:shadow-lg"
+            className="prose mx-auto mb-10 w-full min-w-0 max-w-[68ch] break-words font-sans [overflow-wrap:anywhere]
+              prose-a:font-medium prose-a:text-accent prose-a:underline prose-a:underline-offset-4 prose-a:focus-visible:outline prose-a:focus-visible:outline-2 prose-a:focus-visible:outline-accent prose-a:focus-visible:outline-offset-2
+              prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-ink prose-headings:text-balance prose-h1:mt-6 prose-h1:text-2xl prose-h2:mt-6 prose-h2:text-xl prose-h3:mt-6 prose-h3:text-lg sm:prose-h1:mt-8 sm:prose-h1:text-3xl sm:prose-h2:mt-8 sm:prose-h2:text-2xl sm:prose-h3:mt-8 sm:prose-h3:text-xl
+              prose-blockquote:border-l-2 prose-blockquote:border-ink prose-blockquote:bg-transparent prose-blockquote:py-1 prose-blockquote:pl-4 prose-blockquote:pr-0 prose-blockquote:not-italic
+              prose-code:break-words prose-code:rounded prose-code:border prose-code:border-line prose-code:bg-surface prose-code:px-1.5 prose-code:py-0.5 prose-code:text-ink prose-code:[overflow-wrap:anywhere]
+              prose-pre:max-w-full prose-pre:overflow-x-auto prose-pre:whitespace-pre prose-pre:rounded-md prose-pre:border prose-pre:bg-surface prose-pre:p-3 prose-pre:text-[13px] prose-pre:text-ink
+              prose-img:rounded prose-img:border prose-img:border-line prose-ul:pl-5 prose-ol:pl-5 sm:prose-lg"
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(postInfo.description) }}
           />
 
-          {/* ──────────────────────────────────────────────────────── */}
-          {/* ── SOURCE CODE / REPO CTA BANNER ─────────────────────── */}
-          {/* ──────────────────────────────────────────────────────── */}
           {linkDetails && (
-            <div className="mt-14 relative rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-gradient-to-br from-white via-slate-50/60 to-blue-50/40 dark:from-slate-900/90 dark:via-slate-900/70 dark:to-blue-950/20 backdrop-blur-xl p-6 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-slate-950/40 overflow-hidden">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-blue-500 animate-ping" />
-                    <p className="font-unbounded text-sm sm:text-base font-bold text-slate-950 dark:text-white">
-                      {linkDetails.isGithub ? "Open Source Codebase" : "Experience Live Project"}
-                    </p>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md">
+            <section className="mt-14 border-t border-line py-6 sm:py-8">
+              <div className="flex min-w-0 flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="min-w-0 space-y-1.5">
+                  <h2 className="break-words font-display text-lg font-bold text-ink [overflow-wrap:anywhere] text-balance sm:text-xl">
+                    {linkDetails.isGithub ? "Open Source Codebase" : "Experience Live Project"}
+                  </h2>
+                  <p className="max-w-md break-words text-pretty text-sm leading-relaxed text-muted [overflow-wrap:anywhere]">
                     {linkDetails.isGithub
                       ? "Inspect architecture, review commits, and explore the implementation details on GitHub."
                       : "Interact with the deployed build in production environment."}
@@ -403,53 +341,44 @@ export default function ProjectPostPage() {
                   href={linkDetails.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-semibold text-xs uppercase tracking-wider hover:bg-blue-600 dark:hover:bg-blue-400 dark:hover:text-white transition-all duration-300 shadow-md group shrink-0"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded bg-accent px-4 py-3 font-mono text-xs uppercase tracking-wider text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none sm:w-auto"
                 >
-                  <linkDetails.icon className="text-base group-hover:scale-110 transition-transform" />
                   <span>{linkDetails.label}</span>
-                  <LuExternalLink className="text-xs" />
+                  <LuExternalLink aria-hidden="true" className="text-xs" />
                 </a>
               </div>
-            </div>
+            </section>
           )}
 
-          {/* ──────────────────────────────────────────────────────── */}
-          {/* ── FOOTER & RELATED NAVIGATION ───────────────────────── */}
-          {/* ──────────────────────────────────────────────────────── */}
-          <footer className="mt-14 pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="font-unbounded text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                &lt;Prashanth. /&gt;
+          <footer className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wider">
+              <span className="min-w-0 font-bold tracking-tight text-ink">
+                PRASHANTH.
               </span>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                Crafted with MERN & Tailwind
-              </span>
+              <span className="min-w-0 text-muted">Crafted with MERN &amp; Tailwind</span>
             </div>
 
-            <div className="flex items-center gap-3">
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-all"
-              >
-                <LuFolderGit2 className="text-sm" />
-                <span>Explore All Projects</span>
-              </Link>
-            </div>
+            <Link
+              to="/projects"
+              className="group inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-wider text-ink underline underline-offset-4 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none"
+            >
+              <span>Explore All Projects</span>
+              <LuArrowRight aria-hidden="true" className="text-sm transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+            </Link>
           </footer>
         </article>
 
-        {/* ── Floating Scroll to Top Button ── */}
         {showScrollTop && (
           <button
+            type="button"
             onClick={scrollToTop}
             aria-label="Scroll back to top"
-            className="fixed bottom-6 right-6 p-3 rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-800/90 shadow-xl shadow-slate-900/10 backdrop-blur-md hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 hover:scale-110 transition-all duration-300 z-40 group"
+            className="group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 min-h-11 min-w-11 rounded border border-line bg-surface p-3 text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 motion-reduce:transition-none sm:right-6"
           >
-            <LuArrowUp className="text-lg group-hover:-translate-y-0.5 transition-transform" />
+            <LuArrowUp aria-hidden="true" className="text-lg transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
           </button>
         )}
-      </div>
+      </main>
     </>
   );
 }
