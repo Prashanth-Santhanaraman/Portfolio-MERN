@@ -7,7 +7,6 @@ export default function CoverImage({ src, alt, className, index }) {
   const hasNumericIndex = typeof index === "number" && Number.isFinite(index);
   const displayIndex = hasNumericIndex ? String(index).padStart(2, "0") : "—";
   const variation = alt?.length ?? 0;
-  const numberPosition = variation % 2 === 0 ? "bottom-4 left-4" : "bottom-4 right-4";
   const background = variation % 2 === 0 ? "bg-surface" : "bg-bg";
 
   if (showFallback) {
@@ -19,7 +18,7 @@ export default function CoverImage({ src, alt, className, index }) {
           POST / {displayIndex}
         </span>
         <span
-          className={`absolute ${numberPosition} select-none font-display text-[clamp(3rem,18vw,8rem)] font-bold leading-none tracking-tighter text-ink`}
+          className="absolute bottom-4 left-4 select-none font-display text-[clamp(3rem,18vw,8rem)] font-bold leading-none tracking-tighter text-ink"
         >
           {displayIndex}
         </span>
