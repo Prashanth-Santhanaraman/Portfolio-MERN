@@ -106,6 +106,18 @@ const certificateFilters = [
   "AI & ML",
 ];
 
+const getStack = (p) => {
+  const s = p.techstack || p.stack || p.technologies;
+  if (!s) return "";
+  return Array.isArray(s) ? s.slice(0, 4).join(" / ") : s;
+};
+
+const getYear = (p) => {
+  const d = p.year || p.createdAt;
+  if (!d) return "";
+  return String(d).length === 4 ? d : new Date(d).getFullYear();
+};
+
 /* eslint-disable react/prop-types */
 function ProjectImage({ project, index }) {
   const [hasError, setHasError] = useState(false);
