@@ -1,21 +1,8 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import DOMPurify from "dompurify";
 import axios from "./utils/adminAxios";
 import { Toaster, toast } from "react-hot-toast";
-import {
-  FaArrowLeft,
-  FaCheck,
-  FaEdit,
-  FaEye,
-  FaEyeSlash,
-  FaGlobe,
-  FaImage,
-  FaLock,
-  FaFolderOpen,
-  FaPen,
-  FaCompass,
-  FaSearch,
-} from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
 import RichTextEditor from "./components/RichTextEditor";
 import CoverImage from "./components/CoverImage";
@@ -29,12 +16,9 @@ export default function EditProject() {
   const [projects, setProjects] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
-
-  // filter state
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all"); // 'all' | 'production' | 'draft'
+  const [statusFilter, setStatusFilter] = useState("all");
 
-  // form state
   const [title, setTitle] = useState("");
   const [shortDescription, setShortDescription] = useState("");
   const [description, setDescription] = useState("");
@@ -44,7 +28,7 @@ export default function EditProject() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState("edit"); // 'edit' | 'preview'
+  const [activeTab, setActiveTab] = useState("edit");
 
   useEffect(() => {
     fetchProjects();
@@ -102,6 +86,11 @@ export default function EditProject() {
     setActiveTab("edit");
   };
 
+  const handleSwitchTab = (tab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleUpdate = (e) => {
     e.preventDefault();
     if (!password) {
@@ -132,91 +121,95 @@ export default function EditProject() {
 
   return (
     <>
-      <Toaster position="top-right" />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: "rgb(var(--portfolio-surface))",
+            color: "rgb(var(--portfolio-text))",
+            border: "1px solid rgb(var(--portfolio-border))",
+            borderRadius: "5px",
+            boxShadow: "none",
+            fontFamily: '"Inter Tight", sans-serif',
+          },
+          iconTheme: {
+            primary: "rgb(var(--portfolio-accent))",
+            secondary: "rgb(var(--portfolio-surface))",
+          },
+        }}
+      />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 my-8 mb-24 font-sans">
-        {/* Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-5 border-b border-slate-200 dark:border-slate-800">
-          <div>
-            <button
-              onClick={() => (selectedProject ? clearSelection() : navigate(adminBasePath))}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-400 transition-colors mb-2"
-            >
-              <FaArrowLeft className="text-[10px]" />
-              <span>{selectedProject ? "Back to all projects" : "Back to Dashboard"}</span>
-            </button>
-            <div className="flex items-center gap-3">
-              <h1 className="font-display text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                {selectedProject ? "Edit Project" : "Project Studio"}
-              </h1>
-              {!selectedProject && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
-                  {projects.length}
-                </span>
-              )}
-            </div>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              {selectedProject
-                ? `Editing "${selectedProject.title}"`
-                : "Select a project to update its details, links, or visibility."}
-            </p>
-          </div>
-
-          {selectedProject && (
-            <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700 w-fit self-start sm:self-auto">
+      <main className="mx-auto max-w-6xl px-4 pb-32 pt-10 font-sans text-text sm:px-6 sm:pt-14">
+        <header className="mb-8 border-b border-border pb-6">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
               <button
                 type="button"
-                onClick={() => setActiveTab("edit")}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                  activeTab === "edit"
-                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
+                onClick={() => (selectedProject ? clearSelection() : navigate(adminBasePath))}
+                className="group mb-4 inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-wide text-muted transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <FaPen className="text-[10px]" />
-                <span>Editor</span>
+                <FaArrowLeft className="text-[10px] transition-transform duration-200 group-hover:-translate-x-0.5" />
+                <span>{selectedProject ? "Back to all projects" : "Back to Dashboard"}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("preview")}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                  activeTab === "preview"
-                    ? "bg-orange-600 text-white shadow-sm"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                <FaEye className="text-xs" />
-                <span>Live Preview</span>
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Selection View */}
-        {!selectedProject && (
-          <div className="space-y-6">
-            {/* Search & Filter Toolbar */}
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-white dark:bg-slate-900/70 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="relative flex-1">
-                <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search projects by title or summary..."
-                  className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-orange-500 transition-colors"
-                />
+              <div className="flex items-baseline gap-3">
+                <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-text sm:text-5xl">
+                  {selectedProject ? "Edit Project" : "Project Studio"}
+                </h1>
+                {!selectedProject && (
+                  <span className="font-mono text-xs uppercase tracking-wide text-muted">
+                    ({projects.length})
+                  </span>
+                )}
               </div>
-              <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+              <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
+                {selectedProject
+                  ? `Editing "${selectedProject.title}"`
+                  : "Select a project to update its details, links, or visibility."}
+              </p>
+            </div>
+
+            {selectedProject && (
+              <div role="tablist" aria-label="Project editing mode" className="flex w-fit min-h-11 items-center rounded-[5px] border border-border bg-bg p-1">
+                {["edit", "preview"].map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab}
+                    onClick={() => handleSwitchTab(tab)}
+                    className={`min-h-9 rounded-[4px] px-4 font-mono text-xs uppercase tracking-wide transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      activeTab === tab ? "bg-text text-bg" : "text-muted hover:text-text"
+                    }`}
+                  >
+                    {tab === "edit" ? "Editor" : "Live Preview"}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </header>
+
+        {!selectedProject && (
+          <section className="space-y-6 motion-safe:animate-view-enter">
+            <div className="flex flex-col gap-3 border-y border-border py-3 sm:flex-row sm:items-center sm:justify-between">
+              <label htmlFor="project-search" className="sr-only">Search projects</label>
+              <input
+                id="project-search"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search projects by title or summary"
+                className="min-h-11 w-full rounded-[5px] border border-border bg-surface px-3.5 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:max-w-md"
+              />
+              <div className="flex min-h-11 items-center gap-5" aria-label="Filter projects">
                 {["all", "production", "draft"].map((filter) => (
                   <button
                     key={filter}
                     type="button"
+                    aria-pressed={statusFilter === filter}
                     onClick={() => setStatusFilter(filter)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${
-                      statusFilter === filter
-                        ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                    className={`min-h-11 border-b px-0.5 font-mono text-xs uppercase tracking-wide transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      statusFilter === filter ? "border-text text-text" : "border-transparent text-muted hover:text-text"
                     }`}
                   >
                     {filter}
@@ -225,335 +218,160 @@ export default function EditProject() {
               </div>
             </div>
 
-            {/* Grid / Empty / Loading */}
             {isLoading ? (
-              <div className="flex flex-col items-center justify-center py-24 bg-white dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800">
-                <span className="loading loading-spinner loading-md text-orange-600"></span>
-                <p className="text-xs text-slate-400 mt-3 font-medium">Loading projects...</p>
-              </div>
-            ) : filteredProjects.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900/40 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
-                <FaFolderOpen className="text-3xl text-slate-300 dark:text-slate-700 mb-3" />
-                <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">
-                  No matching projects found.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filteredProjects.map((project) => (
-                  <div
-                    key={project._id}
-                    onClick={() => selectProject(project)}
-                    className="group flex flex-col justify-between p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 hover:border-orange-500/60 dark:hover:border-orange-500/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md"
-                  >
-                    <div className="flex items-start gap-4">
-                      <img
-                        src={getProjectImageUrl(project)}
-                        alt={project.title}
-                        className="w-20 h-20 rounded-xl object-cover border border-slate-200 dark:border-slate-800 shrink-0 bg-slate-100 dark:bg-slate-800"
-                        onError={(e) => {
-                          e.target.src = "https://via.placeholder.com/150?text=No+Img";
-                        }}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span
-                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wide ${
-                              project.status === "draft"
-                                ? "bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
-                                : "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
-                            }`}
-                          >
-                            {project.status === "draft" ? "Draft" : "Production"}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 dark:text-orange-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <FaEdit className="text-[11px]" />
-                            Edit
-                          </span>
-                        </div>
-                        <h2 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors line-clamp-1">
-                          {project.title}
-                        </h2>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-1 leading-relaxed">
-                          {project.shortdescription || "No short description provided."}
-                        </p>
-                      </div>
-                    </div>
+              <div aria-label="Loading projects" className="border-y border-border">
+                {[0, 1, 2, 3, 4].map((row) => (
+                  <div key={row} className="grid min-h-24 grid-cols-[36px_64px_1fr] items-center gap-4 border-b border-border opacity-50 motion-safe:animate-pulse">
+                    <div className="h-3 w-6 bg-border" />
+                    <div className="h-14 w-14 rounded-[5px] bg-border" />
+                    <div className="space-y-2"><div className="h-4 w-2/3 bg-border" /><div className="h-3 w-4/5 bg-border" /></div>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
-        )}
-
-        {/* Editor View */}
-        {selectedProject && activeTab === "edit" && (
-          <form onSubmit={handleUpdate} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Main Content Column */}
-            <div className="lg:col-span-8 space-y-5 bg-white dark:bg-slate-900/80 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
-                  Project Title <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-4 py-3 text-sm sm:text-base font-semibold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-orange-500 transition-colors"
-                  placeholder="Enter project title"
-                  required
-                />
+            ) : filteredProjects.length === 0 ? (
+              <div className="border-y border-border py-12">
+                <p className="font-mono text-xs uppercase tracking-wide text-text">No matching projects</p>
+                <p className="mt-2 text-sm text-muted">Try another search or status filter.</p>
               </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
-                  Short Summary
-                </label>
-                <textarea
-                  rows={2}
-                  value={shortDescription}
-                  onChange={(e) => setShortDescription(e.target.value)}
-                  className="w-full px-4 py-3 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-orange-500 transition-colors resize-none"
-                  placeholder="Brief summary"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
-                  Project Deep-Dive Content <span className="text-rose-500">*</span>
-                </label>
-                <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
-                  <RichTextEditor
-                    value={description}
-                    onChange={setDescription}
-                    placeholder="Write project description..."
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Sidebar Column */}
-            <div className="lg:col-span-4 space-y-5">
-              {/* Visibility Card */}
-              <div className="bg-white dark:bg-slate-900/80 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-                <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                  Visibility
-                </span>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setStatus("draft")}
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all border ${
-                      status === "draft"
-                        ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/50 ring-2 ring-amber-500/20"
-                        : "bg-slate-50 dark:bg-slate-950 text-slate-500 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
-                    }`}
-                  >
-                    <FaLock className="text-[10px]" />
-                    <span>Draft</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStatus("production")}
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all border ${
-                      status === "production"
-                        ? "bg-orange-600 text-white border-orange-600 shadow-sm ring-2 ring-orange-500/20"
-                        : "bg-slate-50 dark:bg-slate-950 text-slate-500 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
-                    }`}
-                  >
-                    <FaGlobe className="text-[10px]" />
-                    <span>Production</span>
-                  </button>
-                </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {status === "draft"
-                    ? "Hidden from public readers on the Projects page."
-                    : "Published and immediately visible."}
-                </p>
-              </div>
-
-              {/* Links & Media Card */}
-              <div className="bg-white dark:bg-slate-900/80 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
-                    Live Demo URL <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <FaGlobe className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-                    <input
-                      type="text"
-                      value={websiteLink}
-                      onChange={(e) => setWebsiteLink(e.target.value)}
-                      className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-orange-500 transition-colors"
-                      placeholder="https://example.com"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
-                    Thumbnail Image URL
-                  </label>
-                  <div className="relative">
-                    <FaImage className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-                    <input
-                      type="text"
-                      value={imageLink}
-                      onChange={(e) => setImageLink(e.target.value)}
-                      className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-orange-500 transition-colors"
-                      placeholder="https://example.com/cover.jpg"
-                    />
-                  </div>
-                </div>
-
-                {imageLink && (
-                  <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950">
-                    <img
-                      src={getProjectImageUrl(imageLink)}
-                      alt="Thumbnail Preview"
-                      className="w-full h-32 object-cover"
-                      onError={(e) => (e.target.style.display = "none")}
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Security & Save Card */}
-              <div className="bg-white dark:bg-slate-900/80 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
-                    Admin Password <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <FaLock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Confirm changes"
-                      className="w-full pl-9 pr-10 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-orange-500 transition-colors"
-                      required
-                    />
+            ) : (
+              <div className="border-t border-border">
+                {filteredProjects.map((project, index) => {
+                  const isDraft = (project.status || "production") === "draft";
+                  return (
                     <button
                       type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      key={project._id}
+                      onClick={() => selectProject(project)}
+                      className="group grid min-h-[112px] w-full grid-cols-[32px_64px_1fr] items-center gap-3 border-b border-border text-left transition-colors duration-200 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent sm:grid-cols-[44px_72px_1fr_auto_auto] sm:gap-5"
                     >
-                      {showPassword ? <FaEyeSlash className="text-xs" /> : <FaEye className="text-xs" />}
+                      <span className="font-mono text-xs text-muted">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="relative h-16 w-16 overflow-hidden rounded-[5px] border border-border bg-surface">
+                        <img src={getProjectImageUrl(project)} alt="" className="h-full w-full object-cover grayscale transition-[filter,opacity] duration-200 group-hover:grayscale-0" onError={(e) => e.currentTarget.classList.add("hidden")} />
+                        <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] uppercase tracking-wide text-muted">NO IMG</span>
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-display text-lg font-bold leading-tight tracking-tight text-text transition-colors duration-200 group-hover:text-accent">{project.title}</span>
+                        <span className="mt-1 block truncate text-sm text-muted">{project.shortdescription || "No short description provided."}</span>
+                        <span className="mt-2 flex items-center gap-2 font-mono text-xs uppercase tracking-wide text-muted sm:hidden">
+                          <span aria-hidden="true" className={`h-2 w-2 rounded-[2px] ${isDraft ? "border border-muted bg-transparent" : "bg-accent"}`} />
+                          {isDraft ? "Draft" : "Production"}
+                        </span>
+                      </span>
+                      <span className="hidden items-center gap-2 font-mono text-xs uppercase tracking-wide text-muted sm:flex">
+                        <span aria-hidden="true" className={`h-2 w-2 rounded-[2px] ${isDraft ? "border border-muted bg-transparent" : "bg-accent"}`} />
+                        {isDraft ? "Draft" : "Production"}
+                      </span>
+                      <span className="hidden min-w-12 text-right font-mono text-xs uppercase tracking-wide text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent sm:block">Edit</span>
                     </button>
-                  </div>
-                </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
 
-                <div className="flex flex-col gap-2 pt-2">
-                  <button
-                    type="submit"
-                    disabled={isSaving}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-orange-600 hover:bg-orange-700 text-white transition-all shadow-md shadow-orange-500/20 disabled:opacity-50"
-                  >
-                    {isSaving ? (
-                      <span className="loading loading-spinner loading-xs"></span>
-                    ) : (
-                      <>
-                        <FaCheck className="text-xs" />
-                        <span>Update Project</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={clearSelection}
-                    disabled={isSaving}
-                    className="w-full px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                  >
-                    Cancel
-                  </button>
+        {selectedProject && activeTab === "edit" && (
+          <form onSubmit={handleUpdate} aria-busy={isSaving} className="grid grid-cols-1 items-start gap-8 motion-safe:animate-view-enter lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <div className="border-b border-border pb-6">
+                <label htmlFor="project-title" className="mb-2 flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-wide text-text">
+                  <span>Project Title</span><span className="text-muted">Required</span>
+                </label>
+                <input id="project-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} required className="min-h-11 w-full rounded-[5px] border border-border bg-surface px-3.5 text-base font-semibold text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" placeholder="Enter project title" />
+              </div>
+              <div className="border-b border-border py-6">
+                <label htmlFor="project-summary" className="mb-2 flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-wide text-text">
+                  <span>Short Summary</span><span className="text-muted">Required</span>
+                </label>
+                <textarea id="project-summary" rows={3} value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} required className="w-full resize-none rounded-[5px] border border-border bg-surface px-3.5 py-3 text-sm leading-6 text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" placeholder="Brief summary for cards and SEO" />
+              </div>
+              <div className="pt-6">
+                <h2 className="mb-2 font-mono text-xs uppercase tracking-wide text-text">Project Content</h2>
+                <div className="overflow-hidden rounded-[5px] border border-border bg-surface">
+                  <RichTextEditor value={description} onChange={setDescription} placeholder="Write project description..." />
                 </div>
               </div>
             </div>
+
+            <aside className="lg:col-span-4 lg:sticky lg:top-6">
+              <section className="border-b border-border pb-6">
+                <h2 className="mb-4 font-mono text-xs uppercase tracking-wide text-muted">Visibility</h2>
+                <div role="group" aria-label="Publication status" className="grid grid-cols-2 rounded-[5px] border border-border bg-bg p-1">
+                  {["draft", "production"].map((value) => (
+                    <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)} className={`min-h-11 rounded-[4px] font-mono text-xs uppercase tracking-wide transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${status === value ? "bg-text text-bg" : "text-muted hover:text-text"}`}>
+                      {value}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-3 text-xs leading-5 text-muted">{status === "draft" ? "Hidden from public readers until unlocked." : "Visible publicly in the projects page."}</p>
+              </section>
+
+              <section className="border-b border-border py-6 space-y-5">
+                <div>
+                  <label htmlFor="project-url" className="mb-2 block font-mono text-xs uppercase tracking-wide text-text">Live Demo URL</label>
+                  <input id="project-url" type="text" value={websiteLink} onChange={(e) => setWebsiteLink(e.target.value)} required className="min-h-11 w-full rounded-[5px] border border-border bg-surface px-3.5 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" placeholder="https://example.com" />
+                </div>
+                <div>
+                  <label htmlFor="project-image" className="mb-2 block font-mono text-xs uppercase tracking-wide text-text">Thumbnail Image URL</label>
+                  <input id="project-image" type="text" value={imageLink} onChange={(e) => setImageLink(e.target.value)} className="min-h-11 w-full rounded-[5px] border border-border bg-surface px-3.5 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" placeholder="https://example.com/cover.jpg" />
+                  {imageLink && (
+                    <div className="mt-3 overflow-hidden rounded-[5px] border border-border bg-surface">
+                      <img src={getProjectImageUrl(imageLink)} alt="Project thumbnail preview" className="h-32 w-full object-cover" onError={(e) => (e.currentTarget.style.display = "none")} />
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <section className="py-6">
+                <h2 className="mb-4 font-mono text-xs uppercase tracking-wide text-muted">Security &amp; Save</h2>
+                <label htmlFor="admin-password" className="mb-2 flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-wide text-text">
+                  <span>Admin Password</span><span className="text-muted">Required</span>
+                </label>
+                <div className="relative">
+                  <input id="admin-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="Confirm changes" className="min-h-11 w-full rounded-[5px] border border-border bg-surface py-2.5 pl-3.5 pr-16 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-pressed={showPassword} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 min-h-11 -translate-y-1/2 px-2 font-mono text-xs uppercase tracking-wide text-muted transition-colors duration-200 hover:text-accent">{showPassword ? "Hide" : "Show"}</button>
+                </div>
+                <div className="mt-5 space-y-2">
+                  <button type="submit" disabled={isSaving} className="inline-flex min-h-11 w-full items-center justify-center rounded-[5px] bg-accent px-5 py-3 font-mono text-xs uppercase tracking-wide text-on-accent transition-colors duration-200 hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50">
+                    {isSaving ? "Saving…" : "Update Project"}
+                  </button>
+                  <button type="button" onClick={clearSelection} disabled={isSaving} className="min-h-11 w-full font-mono text-xs uppercase tracking-wide text-muted underline decoration-border underline-offset-4 transition-colors duration-200 hover:text-text disabled:cursor-not-allowed disabled:opacity-50">Cancel</button>
+                </div>
+              </section>
+            </aside>
           </form>
         )}
 
-        {/* Live Preview View */}
         {selectedProject && activeTab === "preview" && (
-          <div className="space-y-6">
-            <div className="p-4 rounded-2xl bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-900/50 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-orange-800 dark:text-orange-300">
-                <FaCompass className="text-sm" />
-                <span>Simulated Project Page Preview</span>
-              </div>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                  status === "draft"
-                    ? "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300"
-                    : "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
-                }`}
-              >
-                {status === "draft" ? "Draft Mode" : "Production Mode"}
+          <div className="mx-auto max-w-4xl space-y-6 motion-safe:animate-view-enter">
+            <div className="flex items-center justify-between border-y border-border py-3 font-mono text-xs uppercase tracking-wide text-muted">
+              <span>Simulated Project Preview</span>
+              <span className="flex items-center gap-2 text-text">
+                <span aria-hidden="true" className={`h-2 w-2 rounded-[2px] ${status === "draft" ? "border border-muted bg-transparent" : "bg-accent"}`} />
+                {status === "draft" ? "Draft" : "Production"}
               </span>
             </div>
-
-            <article className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-10 shadow-sm">
-              <h1 className="font-display text-2xl md:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight mb-4">
-                {title || <span className="text-slate-400 italic">Untitled Project</span>}
-              </h1>
-
-              {shortDescription && (
-                <p className="text-sm md:text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-6 font-medium">
-                  {shortDescription}
-                </p>
-              )}
-
-              {websiteLink && (
-                <div className="mb-6">
-                  <a
-                    href={websiteLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-orange-600 hover:bg-orange-700 text-white transition-colors"
-                  >
-                    <FaGlobe className="text-xs" />
-                    <span>Visit Live Website</span>
-                  </a>
-                </div>
-              )}
-
+            <article className="py-6 sm:py-8">
+              <h1 className="mb-5 font-display text-4xl font-bold leading-[1.05] tracking-tight text-text md:text-6xl">{title || <span className="text-muted">Untitled Project</span>}</h1>
+              {shortDescription && <p className="mb-6 text-lg leading-7 text-muted">{shortDescription}</p>}
+              {websiteLink && <a href={websiteLink} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-[5px] bg-accent px-5 font-mono text-xs uppercase tracking-wide text-on-accent transition-colors duration-200 hover:bg-accent-hover">Visit Live Website</a>}
               {imageLink ? (
-                <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 mb-8 max-h-96">
-                  <CoverImage
-                    src={getProjectImageUrl(imageLink)}
-                    alt={title}
-                    className="w-full h-full object-cover max-h-96"
-                  />
+                <div className="mt-8 overflow-hidden rounded-[5px] border border-border">
+                  <CoverImage src={getProjectImageUrl(imageLink)} alt={title} className="max-h-[520px] w-full object-cover" />
                 </div>
               ) : (
-                <div className="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-xs text-slate-400 mb-8">
-                  No preview image provided.
-                </div>
+                <div className="mt-8 border-y border-border py-12 text-center font-mono text-xs uppercase tracking-wide text-muted">No preview image provided</div>
               )}
-
-              <div className="prose dark:prose-invert max-w-none text-slate-800 dark:text-slate-200">
-                {description ? (
-                  <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(description) }} />
-                ) : (
-                  <p className="text-slate-400 italic text-sm">Project details are empty.</p>
-                )}
+              <div className="prose dark:prose-invert mt-8 max-w-none text-text">
+                {description ? <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(description) }} /> : <p className="text-muted">Project details are empty.</p>}
               </div>
             </article>
-
             <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setActiveTab("edit")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-all shadow-md"
-              >
-                <FaPen className="text-[10px]" />
-                <span>Return to Editor</span>
-              </button>
+              <button type="button" onClick={() => setActiveTab("edit")} className="min-h-11 font-mono text-xs uppercase tracking-wide text-muted underline decoration-border underline-offset-4 transition-colors duration-200 hover:text-text">Return to Editor</button>
             </div>
           </div>
         )}
-      </div>
+      </main>
     </>
   );
 }

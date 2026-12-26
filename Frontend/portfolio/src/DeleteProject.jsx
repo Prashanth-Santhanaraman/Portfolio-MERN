@@ -1,17 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "./utils/adminAxios";
 import { Toaster, toast } from "react-hot-toast";
-import {
-  FaTrashAlt,
-  FaArrowLeft,
-  FaExclamationTriangle,
-  FaLock,
-  FaEye,
-  FaEyeSlash,
-  FaTimes,
-  FaFolderOpen,
-  FaSearch,
-} from "react-icons/fa";
+import { FaArrowLeft, FaTrashAlt } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
 import getProjectImageUrl from "./utils/projectImage";
 
@@ -27,7 +17,7 @@ export default function DeleteProject() {
   const [showPassword, setShowPassword] = useState(false);
   const [confirmModal, setConfirmModal] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all"); // 'all' | 'production' | 'draft'
+  const [statusFilter, setStatusFilter] = useState("all");
 
   useEffect(() => {
     fetchProjects();
@@ -50,13 +40,9 @@ export default function DeleteProject() {
 
   const filteredProjects = useMemo(() => {
     return projects.filter((project) => {
-      const matchesStatus =
-        statusFilter === "all" || (project.status || "production") === statusFilter;
+      const matchesStatus = statusFilter === "all" || (project.status || "production") === statusFilter;
       const q = searchQuery.trim().toLowerCase();
-      const matchesSearch =
-        !q ||
-        project.title?.toLowerCase().includes(q) ||
-        project.shortdescription?.toLowerCase().includes(q);
+      const matchesSearch = !q || project.title?.toLowerCase().includes(q) || project.shortdescription?.toLowerCase().includes(q);
       return matchesStatus && matchesSearch;
     });
   }, [projects, searchQuery, statusFilter]);
@@ -78,240 +64,96 @@ export default function DeleteProject() {
     }
     setDeletingId(confirmModal._id);
     axios
-      .delete(`${import.meta.env.VITE_BACKENDLINK}/deleteProject/${confirmModal._id}`, {
-        data: { password },
-      })
+      .delete(`${import.meta.env.VITE_BACKENDLINK}/deleteProject/${confirmModal._id}`, { data: { password } })
       .then((res) => {
         toast.success(res.data.message || "Project deleted successfully!");
         setProjects(res.data.updatedProjects || []);
         closeConfirm();
       })
-      .catch((err) => {
-        toast.error(err.response?.data?.message || err.message);
-      })
+      .catch((err) => toast.error(err.response?.data?.message || err.message))
       .finally(() => setDeletingId(null));
   };
 
   return (
     <>
       <Toaster position="top-right" />
+      <main className="mx-auto max-w-6xl px-4 pb-32 pt-10 font-sans text-text sm:px-6 sm:pt-14">
+        <header className="mb-8 border-b border-border pb-6">
+          <button type="button" onClick={() => navigate(adminBasePath)} className="group mb-4 inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-wide text-muted transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <FaArrowLeft className="text-[10px] transition-transform duration-200 group-hover:-translate-x-0.5" />
+            <span>Back to Dashboard</span>
+          </button>
+          <div className="flex items-baseline gap-3">
+            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-text sm:text-5xl">Delete Projects</h1>
+            <span className="font-mono text-xs uppercase tracking-wide text-muted">({projects.length})</span>
+          </div>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-muted">Permanently remove projects from your portfolio.</p>
+        </header>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 my-8 mb-24 font-sans">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-5 border-b border-slate-200 dark:border-slate-800">
-          <div>
-            <button
-              type="button"
-              onClick={() => navigate(adminBasePath)}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors mb-3"
-            >
-              <FaArrowLeft className="text-[10px]" />
-              <span>Back to Dashboard</span>
-            </button>
-
-            <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
-                <FaTrashAlt className="text-[9px]" />
-                Project Removal
-              </span>
+        <section className="space-y-6">
+          <div className="flex flex-col gap-3 border-y border-border py-3 sm:flex-row sm:items-center sm:justify-between">
+            <label htmlFor="delete-project-search" className="sr-only">Search projects</label>
+            <input id="delete-project-search" type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search projects by title or summary" className="min-h-11 w-full rounded-[5px] border border-border bg-surface px-3.5 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:max-w-md" />
+            <div className="flex min-h-11 items-center gap-5" aria-label="Filter projects">
+              {["all", "production", "draft"].map((filter) => (
+                <button key={filter} type="button" aria-pressed={statusFilter === filter} onClick={() => setStatusFilter(filter)} className={`min-h-11 border-b px-0.5 font-mono text-xs uppercase tracking-wide transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${statusFilter === filter ? "border-text text-text" : "border-transparent text-muted hover:text-text"}`}>{filter}</button>
+              ))}
             </div>
-            <h1 className="font-display text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Delete Projects
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Permanently remove projects from your portfolio ({projects.length} total).
-            </p>
-          </div>
-        </div>
-
-        {/* Search & Filter Bar */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-6">
-          <div className="relative flex-1">
-            <FaSearch className="absolute left-3.5 top-3 text-slate-400 text-xs" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search projects by title or summary..."
-              className="w-full pl-9 pr-4 py-2.5 text-xs md:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all"
-            />
           </div>
 
-          <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700/80 self-start sm:self-auto">
-            {["all", "production", "draft"].map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setStatusFilter(tab)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${
-                  statusFilter === tab
-                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Project Directory */}
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800">
-            <span className="loading loading-spinner loading-md text-rose-600"></span>
-            <p className="text-xs text-slate-400 mt-2">Loading all projects...</p>
-          </div>
-        ) : filteredProjects.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800">
-            <FaFolderOpen className="text-3xl text-slate-300 dark:text-slate-700 mb-2" />
-            <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-              {projects.length === 0 ? "No projects to delete." : "No projects match your filter."}
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {filteredProjects.map((project) => (
-              <div
-                key={project._id}
-                className="group flex items-center justify-between gap-4 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-rose-300 dark:hover:border-rose-800/70 transition-all duration-200 shadow-sm"
-              >
-                <div className="flex items-center gap-4 min-w-0">
-                  <img
-                    src={getProjectImageUrl(project)}
-                    alt={project.title}
-                    className="w-16 h-14 sm:w-20 sm:h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-800 shrink-0 bg-slate-100 dark:bg-slate-800"
-                    onError={(e) => {
-                      e.target.src = "https://via.placeholder.com/150?text=No+Img";
-                    }}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h2 className="font-bold text-sm md:text-base text-slate-900 dark:text-slate-100 truncate">
-                        {project.title}
-                      </h2>
-                      {project.status === "draft" && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
-                          Draft
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                      {project.shortdescription || "No short description provided."}
-                    </p>
-                  </div>
+          {isLoading ? (
+            <div aria-label="Loading projects" className="border-y border-border">
+              {[0, 1, 2, 3, 4].map((row) => (
+                <div key={row} className="grid min-h-24 grid-cols-[36px_64px_1fr] items-center gap-4 border-b border-border opacity-50 motion-safe:animate-pulse">
+                  <div className="h-3 w-6 bg-border" /><div className="h-14 w-14 rounded-[5px] bg-border" /><div className="space-y-2"><div className="h-4 w-2/3 bg-border" /><div className="h-3 w-4/5 bg-border" /></div>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => openConfirm(project)}
-                  disabled={deletingId === project._id}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all text-xs font-semibold shrink-0 disabled:opacity-50"
-                >
-                  {deletingId === project._id ? (
-                    <span className="loading loading-spinner loading-xs"></span>
-                  ) : (
-                    <>
-                      <FaTrashAlt className="text-xs" />
-                      <span className="hidden sm:inline">Delete</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Confirmation Modal */}
-      {confirmModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
-          onClick={closeConfirm}
-        >
-          <div
-            className="relative w-full max-w-md p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 mb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 rounded-xl border border-rose-100 dark:border-rose-900/40">
-                  <FaExclamationTriangle className="text-lg" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400">
-                    Confirm Deletion
+              ))}
+            </div>
+          ) : filteredProjects.length === 0 ? (
+            <div className="border-y border-border py-12"><p className="font-mono text-xs uppercase tracking-wide text-text">No matching projects</p><p className="mt-2 text-sm text-muted">Try another search or status filter.</p></div>
+          ) : (
+            <div className="border-t border-border">
+              {filteredProjects.map((project, index) => (
+                <div key={project._id} className="group grid min-h-[112px] grid-cols-[32px_64px_1fr_auto] items-center gap-3 border-b border-border text-left transition-colors duration-200 hover:bg-surface sm:grid-cols-[44px_72px_1fr_auto] sm:gap-5">
+                  <span className="pl-1 font-mono text-xs text-muted">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="relative h-16 w-16 overflow-hidden rounded-[5px] border border-border bg-surface">
+                    <img src={getProjectImageUrl(project)} alt="" className="h-full w-full object-cover grayscale" onError={(e) => e.currentTarget.classList.add("hidden")} />
+                    <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] uppercase tracking-wide text-muted">NO IMG</span>
                   </span>
-                  <h3 className="font-bold text-base text-slate-900 dark:text-white leading-tight">
-                    Delete Project
-                  </h3>
+                  <span className="min-w-0">
+                    <span className="block truncate font-display text-lg font-bold leading-tight tracking-tight text-text">{project.title}</span>
+                    <span className="mt-1 block truncate text-sm text-muted">{project.shortdescription || "No short description provided."}</span>
+                  </span>
+                  <button type="button" onClick={() => openConfirm(project)} disabled={deletingId === project._id} aria-label={`Delete ${project.title}`} className="mr-1 inline-flex min-h-11 items-center gap-2 border-l border-border px-3 font-mono text-xs uppercase tracking-wide text-muted transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50">
+                    {deletingId === project._id ? "Deleting…" : <><FaTrashAlt className="text-[10px]" /><span className="hidden sm:inline">Delete</span></>}
+                  </button>
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={closeConfirm}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                <FaTimes className="text-sm" />
-              </button>
+              ))}
             </div>
+          )}
+        </section>
+      </main>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-950/60 rounded-xl mb-4 border border-slate-200/80 dark:border-slate-800">
-              <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                {confirmModal.title}
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                This action is permanent and cannot be undone.
-              </p>
+      {confirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="delete-project-title" onMouseDown={(e) => e.target === e.currentTarget && closeConfirm()}>
+          <div className="w-full max-w-md rounded-[5px] border border-border bg-surface p-6 text-text shadow-2xl">
+            <div className="border-b border-border pb-5">
+              <p className="font-mono text-xs uppercase tracking-wide text-accent">Confirm deletion</p>
+              <h2 id="delete-project-title" className="mt-2 font-display text-2xl font-bold">Delete Project</h2>
+              <p className="mt-2 truncate text-sm text-muted">{confirmModal.title}</p>
+              <p className="mt-2 text-xs text-muted">This action is permanent and cannot be undone.</p>
             </div>
-
-            <div className="mb-5">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Admin Password Confirmation <span className="text-rose-500">*</span>
-              </label>
+            <div className="py-5">
+              <label htmlFor="delete-project-password" className="mb-2 flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-wide text-text"><span>Admin Password</span><span className="text-muted">Required</span></label>
               <div className="relative">
-                <FaLock className="absolute left-3.5 top-3 text-slate-400 text-xs" />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter admin password to delete"
-                  className="w-full pl-9 pr-10 py-2.5 text-xs md:text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all"
-                  autoFocus
-                  onKeyDown={(e) => e.key === "Enter" && handleDelete()}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                >
-                  {showPassword ? <FaEyeSlash className="text-xs" /> : <FaEye className="text-xs" />}
-                </button>
+                <input id="delete-project-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleDelete()} placeholder="Enter password to confirm" autoFocus className="min-h-11 w-full rounded-[5px] border border-border bg-bg py-2.5 pl-3.5 pr-16 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 min-h-11 -translate-y-1/2 px-2 font-mono text-xs uppercase tracking-wide text-muted hover:text-accent">{showPassword ? "Hide" : "Show"}</button>
               </div>
             </div>
-
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={closeConfirm}
-                disabled={deletingId === confirmModal._id}
-                className="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={deletingId === confirmModal._id}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition-all shadow-sm disabled:opacity-50"
-              >
-                {deletingId === confirmModal._id ? (
-                  <span className="loading loading-spinner loading-xs"></span>
-                ) : (
-                  <>
-                    <FaTrashAlt className="text-xs" />
-                    <span>Confirm Delete</span>
-                  </>
-                )}
+            <div className="flex items-center justify-end gap-2 border-t border-border pt-5">
+              <button type="button" onClick={closeConfirm} disabled={deletingId !== null} className="min-h-11 px-4 font-mono text-xs uppercase tracking-wide text-muted underline decoration-border underline-offset-4 hover:text-text disabled:opacity-50">Cancel</button>
+              <button type="button" onClick={handleDelete} disabled={deletingId !== null} className="inline-flex min-h-11 items-center gap-2 rounded-[5px] bg-accent px-5 font-mono text-xs uppercase tracking-wide text-on-accent transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50">
+                {deletingId !== null ? "Deleting…" : <><FaTrashAlt className="text-[10px]" /><span>Delete Project</span></>}
               </button>
             </div>
           </div>
