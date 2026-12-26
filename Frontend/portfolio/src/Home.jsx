@@ -242,7 +242,7 @@ export default function Home() {
                   01 / Selected work
                 </p>
                 <h2 className="home-heading text-4xl font-bold leading-tight tracking-[-0.04em] sm:text-5xl">
-                  Made with intent.
+                  Made with intent<span className="text-accent">.</span>
                 </h2>
               </div>
               <Link
@@ -374,7 +374,7 @@ export default function Home() {
                   02 / Toolkit
                 </p>
                 <h2 className="home-heading text-4xl font-bold leading-tight tracking-[-0.04em] sm:text-5xl">
-                  Tools I work with.
+                  Tools I work with<span className="text-accent">.</span>
                 </h2>
               </div>
               <div className="divide-y divide-hairline border-y border-hairline">
@@ -403,7 +403,7 @@ export default function Home() {
                   03 / Learning record
                 </p>
                 <h2 className="home-heading text-4xl font-bold leading-tight tracking-[-0.04em] sm:text-5xl">
-                  Certifications.
+                  Certifications<span className="text-accent">.</span>
                 </h2>
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Filter certifications">
