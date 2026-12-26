@@ -98,7 +98,13 @@ const skillGroups = [
   },
 ];
 
-const certificateFilters = ["All", "Frontend", "Backend", "Programming", "AI & ML"];
+const certificateFilters = [
+  "All",
+  "Frontend",
+  "Backend",
+  "Programming",
+  "AI & ML",
+];
 
 /* eslint-disable react/prop-types */
 function ProjectImage({ project, index }) {
@@ -151,7 +157,9 @@ export default function Home() {
     if (!hash) return undefined;
 
     const timeout = window.setTimeout(() => {
-      document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById(hash)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);
 
     return () => window.clearTimeout(timeout);
@@ -184,7 +192,8 @@ export default function Home() {
           >
             <div className="order-2 md:order-1">
               <p className="mb-5 font-mono text-xs uppercase tracking-[0.16em] text-muted">
-                Full-stack developer <span className="px-1 text-accent">/</span> India
+                Full-stack developer <span className="px-1 text-accent">/</span>{" "}
+                India
               </p>
               <h1 className="home-heading max-w-3xl text-[clamp(2.75rem,6.5vw,5rem)] font-bold leading-[0.92] tracking-[-0.055em]">
                 Prashanth
@@ -192,8 +201,8 @@ export default function Home() {
                 Santhanaraman<span className="text-accent">.</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
-                I build thoughtful full-stack products and explore practical AI systems—from
-                the first interface to the underlying data.
+                I build thoughtful full-stack products and explore practical AI
+                systems—from the first interface to the underlying data.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <Link
@@ -235,13 +244,17 @@ export default function Home() {
             </div>
           </section>
 
-          <section id="projects" className="scroll-mt-28 border-b border-hairline py-16 md:py-24">
-            <div className="mb-9 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <section
+            id="projects"
+            className="scroll-mt-28 border-b border-hairline py-16 md:py-24"
+          >
+            {/* Header: asymmetric, label left, link right */}
+            <div className="mb-12 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
               <div>
-                <p className="mb-3 font-mono text-xs uppercase tracking-[0.16em] text-muted">
+                <p className="mb-4 font-mono text-xs uppercase tracking-[0.16em] text-muted">
                   01 / Selected work
                 </p>
-                <h2 className="home-heading text-4xl font-bold leading-tight tracking-[-0.04em] sm:text-5xl">
+                <h2 className="home-heading max-w-2xl text-4xl font-bold leading-[0.95] tracking-[-0.045em] sm:text-6xl lg:text-5xl">
                   Made with intent<span className="text-accent">.</span>
                 </h2>
               </div>
@@ -258,57 +271,75 @@ export default function Home() {
             </div>
 
             {isLoading ? (
-              <div className="space-y-5" aria-label="Loading projects" aria-busy="true">
+              <div
+                className="border-t border-hairline"
+                aria-label="Loading projects"
+                aria-busy="true"
+              >
                 {[0, 1, 2].map((item) => (
                   <div
                     key={item}
-                    className="grid animate-pulse grid-cols-[3rem_1fr] gap-4 border-t border-hairline py-6 sm:grid-cols-[4rem_1fr_8rem]"
+                    className="grid animate-pulse grid-cols-[2.5rem_1fr] gap-4 border-b border-hairline py-6 sm:grid-cols-[4rem_1.4fr_1fr_4rem]"
                   >
-                    <div className="h-4 w-7 rounded-[3px] bg-hairline" />
+                    <div className="h-3 w-6 rounded-[4px] bg-hairline" />
                     <div className="space-y-3">
-                      <div className="h-6 w-2/5 rounded-[3px] bg-hairline" />
-                      <div className="h-4 w-4/5 rounded-[3px] bg-hairline" />
+                      <div className="h-6 w-2/5 rounded-[4px] bg-hairline" />
+                      <div className="h-4 w-4/5 rounded-[4px] bg-hairline" />
                     </div>
-                    <div className="hidden h-4 w-20 rounded-[3px] bg-hairline sm:block" />
+                    <div className="hidden h-3 w-3/4 rounded-[4px] bg-hairline sm:block" />
+                    <div className="hidden h-3 w-10 rounded-[4px] bg-hairline sm:block" />
                   </div>
                 ))}
               </div>
             ) : topProjects.length === 0 ? (
-              <div className="border-y border-hairline py-10 text-sm text-muted">
+              <div className="border-y border-hairline py-10 font-mono text-xs uppercase tracking-[0.12em] text-muted">
                 No featured projects available right now.
               </div>
             ) : (
               <>
+                {/* Featured project: image bleeds wider, text sits low and offset */}
                 {featuredProject && (
-                  <article className="group grid gap-6 border-t border-hairline py-6 md:grid-cols-[0.95fr_1.05fr] md:gap-10 md:py-8">
+                  <article className="group relative grid gap-6 border-t border-hairline pt-8 pb-12 md:grid-cols-12 md:gap-10 md:pb-16">
                     <Link
                       to={`/projects/posts/${getPostSlug(featuredProject)}`}
-                      className="block overflow-hidden bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       aria-label={`Read the ${featuredProject.title} project`}
+                      className="block overflow-hidden rounded-[4px] border border-hairline bg-surface md:col-span-7 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
-                      <ProjectImage project={featuredProject} index={1} />
+                      <div className="grayscale transition-[filter] duration-300 ease-out group-hover:grayscale-0 motion-reduce:transition-none">
+                        <ProjectImage project={featuredProject} index={1} />
+                      </div>
                     </Link>
-                    <div className="flex flex-col justify-between py-1">
+
+                    <div className="flex flex-col justify-between gap-10 md:col-span-5 md:pt-1">
                       <div>
-                        <p className="mb-4 font-mono text-xs uppercase tracking-[0.14em] text-muted">
-                          01 / Featured project
-                        </p>
-                        <h3 className="home-heading text-3xl font-bold leading-tight tracking-[-0.035em] sm:text-4xl">
+                        <div className="mb-6 flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em] text-muted">
+                          <span>01 / Featured</span>
+                          {getYear(featuredProject) && (
+                            <span>{getYear(featuredProject)}</span>
+                          )}
+                        </div>
+                        <h3 className="home-heading text-4xl font-bold leading-[1] tracking-[-0.04em] sm:text-5xl">
                           {featuredProject.title}
                         </h3>
-                        <p className="mt-4 max-w-xl leading-relaxed text-muted">
+                        <p className="mt-5 max-w-md leading-relaxed text-muted">
                           {featuredProject.shortdescription}
                         </p>
+                        {getStack(featuredProject) && (
+                          <p className="mt-6 font-mono text-xs uppercase leading-relaxed tracking-[0.1em] text-muted">
+                            {getStack(featuredProject)}
+                          </p>
+                        )}
                       </div>
-                      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 font-mono text-xs uppercase tracking-[0.1em]">
+
+                      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                         <Link
                           to={`/projects/posts/${getPostSlug(featuredProject)}`}
-                          className="group/link inline-flex items-center gap-2 text-ink transition-colors duration-200 hover:text-accent"
+                          className="group/link inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-accent px-5 font-mono text-xs uppercase tracking-[0.12em] text-on-accent transition-colors duration-200 ease-out hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                         >
                           Project details
                           <LuArrowUpRight
                             aria-hidden="true"
-                            className="transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                            className="transition-transform duration-200 ease-out group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 motion-reduce:transform-none"
                           />
                         </Link>
                         {featuredProject.websitelink && (
@@ -316,7 +347,7 @@ export default function Home() {
                             href={featuredProject.websitelink}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-2 text-muted transition-colors duration-200 hover:text-accent"
+                            className="inline-flex min-h-[44px] items-center gap-2 border-b border-ink font-mono text-xs uppercase tracking-[0.12em] text-ink transition-colors duration-200 ease-out hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
                           >
                             Live site <LuArrowUpRight aria-hidden="true" />
                           </a>
@@ -326,48 +357,62 @@ export default function Home() {
                   </article>
                 )}
 
-                <div className="divide-y divide-hairline border-y border-hairline">
+                {/* Numbered index rows */}
+                <div className="border-t border-ink">
                   {otherProjects.map((project, index) => (
                     <article
-                      key={project._id || project.slug || project.title || index}
-                      className="group grid grid-cols-[2.5rem_1fr_auto] items-start gap-3 py-5 sm:grid-cols-[4rem_1fr_auto] sm:items-center sm:gap-5"
+                      key={
+                        project._id || project.slug || project.title || index
+                      }
+                      className="group relative grid grid-cols-[2.5rem_1fr_1.5rem] items-start gap-x-3 gap-y-2 border-b border-hairline py-6 transition-colors duration-200 ease-out hover:bg-surface sm:grid-cols-[4rem_minmax(0,1.4fr)_minmax(0,1fr)_4rem_1.5rem] sm:items-baseline sm:gap-x-5 motion-reduce:transition-none"
                     >
                       <span className="font-mono text-xs tracking-[0.12em] text-muted">
                         {String(index + 2).padStart(2, "0")}
                       </span>
-                      <div>
-                        <Link
-                          to={`/projects/posts/${getPostSlug(project)}`}
-                          className="home-heading inline-flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] transition-colors duration-200 hover:text-accent sm:text-2xl"
-                        >
-                          {project.title}
-                          <LuArrowUpRight
-                            aria-hidden="true"
-                            className="translate-y-0.5 text-base opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
-                          />
-                        </Link>
-                        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
+
+                      <div className="min-w-0">
+                        <h3 className="home-heading text-xl font-semibold leading-tight tracking-[-0.025em] sm:text-2xl">
+                          {/* Stretched link makes the whole row clickable */}
+                          <Link
+                            to={`/projects/posts/${getPostSlug(project)}`}
+                            className="transition-colors duration-200 ease-out after:absolute after:inset-0 group-hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                          >
+                            {project.title}
+                          </Link>
+                        </h3>
+                        <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
                           {project.shortdescription}
                         </p>
+                        {/* Mobile: stack + year under the description */}
+                        <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.1em] text-muted sm:hidden">
+                          {[getStack(project), getYear(project)]
+                            .filter(Boolean)
+                            .join("  ·  ")}
+                        </p>
                       </div>
-                      {project.websitelink && (
-                        <a
-                          href={project.websitelink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted transition-colors duration-200 hover:text-accent"
-                        >
-                          Live site
-                        </a>
-                      )}
+
+                      <p className="hidden font-mono text-xs uppercase leading-relaxed tracking-[0.1em] text-muted sm:block">
+                        {getStack(project)}
+                      </p>
+
+                      <span className="hidden text-right font-mono text-xs tracking-[0.1em] text-muted sm:block">
+                        {getYear(project)}
+                      </span>
+
+                      <LuArrowUpRight
+                        aria-hidden="true"
+                        className="justify-self-end text-lg opacity-0 transition-all duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transform-none motion-reduce:transition-none max-sm:opacity-100"
+                      />
                     </article>
                   ))}
                 </div>
               </>
             )}
           </section>
-
-          <section id="skills" className="scroll-mt-28 border-b border-hairline py-16 md:py-24">
+          <section
+            id="skills"
+            className="scroll-mt-28 border-b border-hairline py-16 md:py-24"
+          >
             <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
               <div>
                 <p className="mb-3 font-mono text-xs uppercase tracking-[0.16em] text-muted">
@@ -386,7 +431,9 @@ export default function Home() {
                     <h3 className="font-mono text-xs uppercase tracking-[0.12em] text-muted">
                       {group.category}
                     </h3>
-                    <p className="leading-7 text-ink">{group.items.join(" · ")}</p>
+                    <p className="leading-7 text-ink">
+                      {group.items.join(" · ")}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -406,7 +453,10 @@ export default function Home() {
                   Certifications<span className="text-accent">.</span>
                 </h2>
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Filter certifications">
+              <div
+                className="flex flex-wrap gap-x-4 gap-y-2"
+                aria-label="Filter certifications"
+              >
                 {certificateFilters.map((filter) => (
                   <button
                     key={filter}
@@ -557,7 +607,7 @@ export default function Home() {
               </a>
             </section>
           </div>,
-          document.body
+          document.body,
         )}
     </>
   );
