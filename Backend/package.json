@@ -23,5 +23,8 @@
     "mongoose": "^8.24.9",
     "multer": "^2.5.0",
     "sanitize-html": "^2.18.2"
+  },
+  "overrides": {
+    "domutils": "4.1.0"
   }
 }
