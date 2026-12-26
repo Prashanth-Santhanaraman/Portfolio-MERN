@@ -1,16 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Toaster, toast } from "react-hot-toast";
-import {
-  FaUserShield,
-  FaLock,
-  FaUser,
-  FaEye,
-  FaEyeSlash,
-  FaArrowRight,
-  FaArrowLeft,
-  FaShieldAlt,
-} from "react-icons/fa";
+import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { useAdminAuth } from "./context/AdminAuthContext";
 
 export default function AdminLogin() {
@@ -46,126 +37,127 @@ export default function AdminLogin() {
 
   return (
     <>
-      <Toaster position="top-right" />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: "rgb(var(--portfolio-surface))",
+            color: "rgb(var(--portfolio-text))",
+            border: "1px solid rgb(var(--portfolio-border))",
+            borderRadius: "5px",
+            boxShadow: "none",
+            fontFamily: '"Inter Tight", sans-serif',
+          },
+          iconTheme: {
+            primary: "rgb(var(--portfolio-accent))",
+            secondary: "rgb(var(--portfolio-surface))",
+          },
+        }}
+      />
 
-      <div className="relative min-h-[82vh] flex items-center justify-center px-4 py-12 font-sans overflow-hidden">
-        {/* Subtle Ambient Background */}
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-24 left-1/2 -translate-x-1/2 h-80 w-80 rounded-full bg-blue-500/10 dark:bg-blue-500/15 blur-3xl" />
-          <div className="absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl" />
-        </div>
-
-        <div className="w-full max-w-md animate-fade-in-up">
-          {/* Back Home Link */}
+      <main className="min-h-[82vh] bg-bg px-4 py-10 font-sans text-text sm:px-6 sm:py-16">
+        <div className="mx-auto flex min-h-[62vh] w-full max-w-5xl flex-col justify-center motion-safe:animate-fade-in-up">
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="group inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors mb-5 px-1"
+            className="group mb-8 inline-flex min-h-11 w-fit items-center gap-2 px-1 font-mono text-xs uppercase tracking-wide text-muted transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
           >
-            <FaArrowLeft className="text-[10px] transition-transform group-hover:-translate-x-0.5" />
+            <FaArrowLeft className="text-[10px] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none" />
             <span>Back to Portfolio</span>
           </button>
 
-          {/* Main Login Card */}
-          <div className="relative rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl p-7 sm:p-9 shadow-xl shadow-slate-900/5 dark:shadow-black/30">
-            {/* Top Accent Line */}
-            <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/60 to-transparent" />
-
-            {/* Header */}
-            <div className="flex flex-col items-center text-center mb-8">
-              <div className="relative mb-4">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-blue-600/25">
-                  <FaUserShield className="text-2xl" />
-                </div>
-                <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
-              </div>
-
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-[10px] font-bold uppercase tracking-widest border border-blue-200/70 dark:border-blue-800/60 mb-2.5">
-                Admin Console
-              </span>
-
-              <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Welcome Back
-              </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-xs leading-relaxed">
-                Sign in with your administrator credentials to manage your portfolio content.
+          <div className="grid gap-8 md:grid-cols-12 md:items-center md:gap-12">
+            <header className="order-1 md:order-1 md:col-span-5">
+              <p className="mb-5 font-mono text-xs uppercase tracking-widest text-muted">
+                Admin console
               </p>
-            </div>
+              <h1 className="font-display text-5xl font-bold leading-[0.95] tracking-tight text-text sm:text-6xl">
+                Sign in<span className="text-accent">.</span>
+              </h1>
+              <p className="mt-5 max-w-sm text-sm leading-6 text-muted sm:text-base">
+                Manage your portfolio content.
+              </p>
+            </header>
 
-            {/* Form */}
-            <form onSubmit={handleLogin} className="space-y-4">
-              {/* Username Field */}
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
-                  Username <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative group">
-                  <FaUser className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors text-xs" />
+            <section className="order-2 border border-border bg-surface p-5 sm:p-8 md:order-2 md:col-span-7">
+              <form
+                onSubmit={handleLogin}
+                aria-busy={isSubmitting}
+                className="space-y-6"
+              >
+                <div>
+                  <label
+                    htmlFor="admin-username"
+                    className="mb-2 flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-wide text-text"
+                  >
+                    <span>Username</span>
+                    <span className="text-muted">Required</span>
+                  </label>
                   <input
+                    id="admin-username"
                     type="text"
                     required
                     autoFocus
+                    autoComplete="username"
                     placeholder="Enter admin username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/70 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all"
+                    className="min-h-11 w-full rounded-[5px] border border-border bg-surface px-3.5 py-2.5 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                   />
                 </div>
-              </div>
 
-              {/* Password Field */}
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
-                  Password <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative group">
-                  <FaLock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors text-xs" />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/70 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                <div>
+                  <label
+                    htmlFor="admin-password"
+                    className="mb-2 flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-wide text-text"
                   >
-                    {showPassword ? <FaEyeSlash className="text-xs" /> : <FaEye className="text-xs" />}
-                  </button>
+                    <span>Password</span>
+                    <span className="text-muted">Required</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="admin-password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="min-h-11 w-full rounded-[5px] border border-border bg-surface py-2.5 pl-3.5 pr-20 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-pressed={showPassword}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-2 top-1/2 min-h-11 -translate-y-1/2 px-2 font-mono text-xs uppercase tracking-wide text-muted transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              {/* Submit Button */}
-              <div className="pt-2">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="group w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-sm shadow-lg shadow-blue-600/20 hover:shadow-blue-600/30 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[5px] bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting ? (
-                    <span className="loading loading-spinner loading-sm" />
+                    <span className="font-mono text-xs uppercase tracking-wide">
+                      Signing in…
+                    </span>
                   ) : (
                     <>
                       <span>Sign In to Dashboard</span>
-                      <FaArrowRight className="text-xs transition-transform group-hover:translate-x-0.5" />
+                      <FaArrowRight className="text-xs transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
                     </>
                   )}
                 </button>
-              </div>
-            </form>
-
-            {/* Footer
-            <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2 text-[11px] text-slate-400 dark:text-slate-500">
-              <FaShieldAlt className="text-emerald-500/80 text-xs shrink-0" />
-              <span>Protected by bcrypt encryption &amp; JWT sessions</span>
-            </div> */}
+              </form>
+            </section>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }
