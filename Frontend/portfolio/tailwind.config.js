@@ -28,6 +28,15 @@ export default {
         display: ["Bricolage Grotesque", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
+      keyframes: {
+        "view-enter": {
+          "0%": { opacity: "0", transform: "translateY(6px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+      },
+      animation: {
+        "view-enter": "view-enter 200ms ease-out",
+      },
     },
   },
   plugins: [

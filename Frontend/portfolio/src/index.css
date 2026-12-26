@@ -226,6 +226,7 @@ button:focus-visible {
   background-color: rgb(var(--portfolio-surface));
   padding: 0.1rem 0.35rem;
   color: rgb(var(--portfolio-text));
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.875em;
 }
 .prose :where(code)::before,
