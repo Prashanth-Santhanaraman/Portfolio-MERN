@@ -248,7 +248,7 @@ export default function Home() {
                   alt="Prashanth Santhanaraman"
                   className="aspect-[4/5] w-full object-cover object-[center_20%]"
                 />
-                <p className="flex justify-between gap-4 px-2 pb-1 pt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+                <p className="flex justify-between gap-4 px-1 pb-1 pt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
                   <span>Developer / Builder</span>
                   <span>Chennai, IN</span>
                 </p>

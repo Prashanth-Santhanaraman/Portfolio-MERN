@@ -30,7 +30,10 @@ export default function Footer() {
                 </a>
 
                 <div className="mt-4 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted">
-                  <span aria-hidden="true" className="h-2 w-2 rounded-[4px] bg-accent" />
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-[4px] bg-accent"
+                  />
                   <span>Available for work</span>
                 </div>
               </div>
@@ -53,10 +56,7 @@ export default function Footer() {
               and modern technology.
             </p>
 
-            <nav
-              aria-label="Footer"
-              className="grid grid-cols-2 gap-8"
-            >
+            <nav aria-label="Footer" className="grid grid-cols-2 gap-8">
               <div>
                 <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-text">
                   Navigation
