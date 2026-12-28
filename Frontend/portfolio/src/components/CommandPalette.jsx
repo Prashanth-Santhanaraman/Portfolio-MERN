@@ -227,19 +227,19 @@ export default function CommandPalette({ isOpen, onClose, theme, toggleTheme }) 
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-text/40 px-4 pt-[12vh] motion-safe:animate-fade-in-up motion-reduce:animate-none"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-overlay px-4 pt-4 sm:pt-[10vh] motion-safe:animate-overlay-in motion-reduce:animate-none"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Command Palette"
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-[5px] border border-border bg-surface text-text"
+        className="mx-auto w-full max-w-xl overflow-hidden rounded-[4px] border border-border bg-surface text-text motion-safe:animate-panel-in motion-reduce:animate-none"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         {/* Search Input */}
-        <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
+        <div className="flex items-center gap-3 border-b border-border px-4 py-3.5 focus-within:border-accent">
           <LuSearch className="h-5 w-5 shrink-0 text-muted" />
           <input
             ref={inputRef}
@@ -247,8 +247,13 @@ export default function CommandPalette({ isOpen, onClose, theme, toggleTheme }) 
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type a command"
-            className="w-full bg-transparent text-sm text-text placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="w-full bg-transparent font-sans text-base text-text placeholder:text-muted focus:outline-none sm:text-sm"
             aria-label="Search commands and posts"
+            aria-activedescendant={
+              filteredItems.length > 0
+                ? `command-option-${activeIndex}`
+                : undefined
+            }
           />
           <button
             type="button"
@@ -263,17 +268,43 @@ export default function CommandPalette({ isOpen, onClose, theme, toggleTheme }) 
         {/* Results List */}
         <div
           ref={listRef}
-          className="max-h-[55vh] overflow-y-auto p-2 space-y-3"
+          className="max-h-[60dvh] space-y-3 overflow-y-auto p-2"
           role="listbox"
         >
           {groups.length === 0 ? (
             <div className="py-10 text-center text-sm text-muted">
-              {loadingPosts ? "Searching posts..." : `No results found for "${query}"`}
+              {loadingPosts ? (
+                <div className="space-y-2 px-1" aria-label="Loading posts">
+                  {[0, 1, 2].map((row) => (
+                    <div
+                      key={row}
+                      className="flex h-10 items-center gap-3 rounded-[4px] px-3 motion-safe:animate-pulse"
+                      aria-hidden="true"
+                    >
+                      <span className="h-4 w-4 shrink-0 rounded-[4px] bg-border" />
+                      <span className="h-3 w-2/3 rounded-[4px] bg-border" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                `No results found for "${query}"`
+              )}
             </div>
           ) : (
             groups.map((group) => (
-              <div key={group.name}>
-                <div className="px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-muted">
+              <div
+                key={group.name}
+                role="group"
+                aria-labelledby={`command-group-${group.name
+                  .toLowerCase()
+                  .replace(/\s+/g, "-")}`}
+              >
+                <div
+                  id={`command-group-${group.name
+                    .toLowerCase()
+                    .replace(/\s+/g, "-")}`}
+                  className="px-3 py-1 font-mono text-xs uppercase tracking-[0.08em] text-muted"
+                >
                   {group.name}
                 </div>
                 <div className="space-y-0.5">
@@ -285,32 +316,36 @@ export default function CommandPalette({ isOpen, onClose, theme, toggleTheme }) 
                         key={item.id}
                         type="button"
                         data-index={item.flatIndex}
+                        id={`command-option-${item.flatIndex}`}
                         role="option"
                         aria-selected={isActive}
                         onMouseEnter={() => setActiveIndex(item.flatIndex)}
                         onClick={item.action}
-                        className={`w-full flex items-center justify-between gap-3 rounded-[4px] px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        className={`flex w-full items-center justify-between gap-3 rounded-[4px] border-l-2 px-3 py-2.5 text-left text-sm text-text transition-colors hover:bg-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                           isActive
-                            ? "bg-accent text-on-accent"
-                            : "text-text hover:bg-bg"
+                            ? "border-accent bg-bg"
+                            : "border-transparent"
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Icon
-                            className={`w-4 h-4 shrink-0 ${
-                              isActive
-                                ? "text-on-accent"
-                                : "text-muted"
+                            className={`h-4 w-4 shrink-0 ${
+                              isActive ? "text-accent" : "text-muted"
                             }`}
                           />
                           <span className="truncate font-medium">{item.label}</span>
                         </div>
                         {item.shortcut ? (
-                          <span className={`shrink-0 font-mono text-[11px] ${isActive ? "text-on-accent" : "text-muted"}`}>
+                          <span className="shrink-0 truncate font-mono text-xs uppercase tracking-[0.08em] text-muted">
                             {item.shortcut}
                           </span>
                         ) : isActive ? (
-                          <span className="shrink-0 font-mono text-xs" aria-hidden="true">↵</span>
+                          <span
+                            className="shrink-0 font-mono text-xs text-accent"
+                            aria-hidden="true"
+                          >
+                            ↵
+                          </span>
                         ) : null}
                       </button>
                     );
@@ -322,22 +357,24 @@ export default function CommandPalette({ isOpen, onClose, theme, toggleTheme }) 
         </div>
 
         {/* Footer Hints */}
-        <div className="flex items-center justify-between border-t border-border bg-bg px-4 py-2.5 font-mono text-[11px] text-muted">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border bg-bg px-4 py-2.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <span>
-              <kbd className="rounded-[3px] border border-border bg-surface px-1.5 py-0.5">↑↓</kbd>{" "}
+              <kbd className="rounded-[4px] border border-border bg-surface px-1.5 py-0.5">↑↓</kbd>{" "}
               navigate
             </span>
             <span>
-              <kbd className="rounded-[3px] border border-border bg-surface px-1.5 py-0.5">↵</kbd>{" "}
+              <kbd className="rounded-[4px] border border-border bg-surface px-1.5 py-0.5">↵</kbd>{" "}
               select
             </span>
             <span>
-              <kbd className="rounded-[3px] border border-border bg-surface px-1.5 py-0.5">esc</kbd>{" "}
+              <kbd className="rounded-[4px] border border-border bg-surface px-1.5 py-0.5">esc</kbd>{" "}
               close
             </span>
           </div>
-          {loadingPosts && <span>Loading posts...</span>}
+          {loadingPosts && (
+            <span className="shrink-0 truncate">Loading posts...</span>
+          )}
         </div>
       </div>
     </div>

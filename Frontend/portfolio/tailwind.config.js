@@ -18,6 +18,7 @@ export default {
         accent: "rgb(var(--portfolio-accent) / <alpha-value>)",
         "accent-hover": "rgb(var(--portfolio-accent-hover) / <alpha-value>)",
         "on-accent": "rgb(var(--portfolio-on-accent) / <alpha-value>)",
+        overlay: "var(--portfolio-overlay)",
         page: "rgb(var(--portfolio-bg) / <alpha-value>)",
         ink: "rgb(var(--portfolio-text) / <alpha-value>)",
         hairline: "rgb(var(--portfolio-border) / <alpha-value>)",
@@ -29,13 +30,28 @@ export default {
         mono: ["JetBrains Mono", "monospace"],
       },
       keyframes: {
+        "overlay-in": {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+        "panel-in": {
+          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
         "view-enter": {
           "0%": { opacity: "0", transform: "translateY(6px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        "tab-enter": {
+          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
       },
       animation: {
+        "overlay-in": "overlay-in 150ms ease-out",
+        "panel-in": "panel-in 200ms ease-out",
         "view-enter": "view-enter 200ms ease-out",
+        "tab-enter": "tab-enter 200ms ease-out",
       },
     },
   },

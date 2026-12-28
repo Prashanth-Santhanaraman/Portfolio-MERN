@@ -12,7 +12,6 @@ import {
   FaArrowUp,
   FaPen,
   FaCompass,
-  FaRegFileAlt,
   FaGlobeAmericas,
 } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -133,54 +132,56 @@ export default function AddBlog() {
     <>
       <Toaster position="top-right" />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 my-8 mb-24 font-sans">
+      <div className="mx-auto my-8 max-w-6xl bg-bg px-4 pb-28 font-sans sm:px-6 sm:pb-24">
         {/* Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-5 border-b border-slate-200 dark:border-slate-800">
+        <div className="mb-8 flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">
           <div>
             <button
               type="button"
               onClick={() => navigate(adminBasePath)}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors mb-3"
+              className="group mb-3 inline-flex min-h-10 items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-muted transition-colors duration-200 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <FaArrowLeft className="text-[10px]" />
+              <FaArrowLeft className="text-[10px] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none" />
               <span>Back to Dashboard</span>
             </button>
 
-            <div className="flex items-center gap-2.5 mb-1">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                <FaRegFileAlt className="text-[10px]" />
-                Blog Studio
+            <div className="mb-1">
+              <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
+                01 / Blog Studio
               </span>
             </div>
-            <h1 className="font-display text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="font-display text-2xl font-bold leading-[1.05] tracking-tight text-text md:text-3xl">
               Create Blog Post
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="mt-1 font-sans text-sm text-muted">
               Write, preview, and publish articles to your portfolio blog.
             </p>
           </div>
 
-          {/* Segmented Mode Switcher */}
-          <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200 dark:border-slate-700/80 self-start sm:self-end">
+          {/* Editor / Preview tabs */}
+          <div className="inline-flex items-center self-start border-l border-border sm:self-end">
             <button
               type="button"
               onClick={() => handleSwitchTab("edit")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+              aria-pressed={activeTab === "edit"}
+              className={`inline-flex min-h-11 items-center gap-2 border-b-2 px-4 font-mono text-xs uppercase tracking-[0.08em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 activeTab === "edit"
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "border-accent text-text"
+                  : "border-transparent text-muted hover:text-text"
               }`}
             >
               <FaPen className="text-[10px]" />
               <span>Editor</span>
             </button>
+            <span aria-hidden="true" className="h-5 w-px bg-border" />
             <button
               type="button"
               onClick={() => handleSwitchTab("preview")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+              aria-pressed={activeTab === "preview"}
+              className={`inline-flex min-h-11 items-center gap-2 border-b-2 px-4 font-mono text-xs uppercase tracking-[0.08em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 activeTab === "preview"
-                  ? "bg-emerald-600 text-white shadow-sm"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "border-accent text-text"
+                  : "border-transparent text-muted hover:text-text"
               }`}
             >
               <FaEye className="text-xs" />
@@ -190,18 +191,19 @@ export default function AddBlog() {
         </div>
 
         {activeTab === "edit" ? (
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-6 motion-safe:animate-tab-enter lg:grid-cols-12">
             {/* Main Editor Column */}
-            <div className="lg:col-span-8 space-y-5">
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 sm:p-6 shadow-sm space-y-5">
+            <div className="min-w-0 space-y-5 lg:col-span-8">
+              <div className="space-y-5 rounded-[4px] border border-border bg-surface p-5 sm:p-6">
                 {/* Title */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Article Title <span className="text-rose-500">*</span>
+                  <label htmlFor="blog-title" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.08em] text-muted">
+                    Article Title <span className="text-text">*</span>
                   </label>
                   <input
+                    id="blog-title"
                     type="text"
-                    className="w-full px-4 py-3 text-sm md:text-base font-medium rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full rounded-[4px] border border-border bg-bg px-3 py-2.5 font-sans text-base text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
                     placeholder="Enter a compelling article title..."
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
@@ -211,12 +213,13 @@ export default function AddBlog() {
 
                 {/* Short Description */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Short Summary <span className="text-rose-500">*</span>
+                  <label htmlFor="blog-summary" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.08em] text-muted">
+                    Short Summary <span className="text-text">*</span>
                   </label>
                   <textarea
+                    id="blog-summary"
                     rows={2}
-                    className="w-full px-4 py-2.5 text-xs md:text-sm rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all resize-none"
+                    className="w-full resize-none rounded-[4px] border border-border bg-bg px-3 py-2.5 font-sans text-base text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
                     placeholder="Brief excerpt for blog cards and SEO..."
                     value={shortDescription}
                     onChange={(e) => setShortDescription(e.target.value)}
@@ -226,10 +229,10 @@ export default function AddBlog() {
 
                 {/* Rich Text Content */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label id="blog-content-label" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.08em] text-muted">
                     Article Content
                   </label>
-                  <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-950">
+                  <div aria-labelledby="blog-content-label" className="overflow-hidden rounded-[4px] border border-border bg-bg">
                     <RichTextEditor
                       value={description}
                       onChange={setDescription}
@@ -241,26 +244,21 @@ export default function AddBlog() {
             </div>
 
             {/* Sidebar Settings Column */}
-            <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
+            <div className="space-y-5 lg:sticky lg:top-6 lg:col-span-4">
               {/* Visibility Card */}
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 shadow-sm space-y-3">
+              <div className="space-y-3 rounded-[4px] border border-border bg-surface p-5 sm:p-6">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
                     Visibility
                   </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      status === "draft"
-                        ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                        : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                    }`}
-                  >
+                  <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-muted">
                     <span
-                      className={`w-1.5 h-1.5 rounded-full ${
-                        status === "draft" ? "bg-amber-500" : "bg-emerald-500"
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        status === "draft" ? "border border-muted" : "bg-accent"
                       }`}
                     />
-                    {status === "draft" ? "Draft" : "Production"}
+                    {status === "draft" ? "DRAFT" : "PRODUCTION"}
                   </span>
                 </div>
 
@@ -268,10 +266,11 @@ export default function AddBlog() {
                   <button
                     type="button"
                     onClick={() => setStatus("draft")}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                    aria-pressed={status === "draft"}
+                    className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[4px] border px-3 py-2 font-mono text-xs uppercase tracking-[0.08em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       status === "draft"
-                        ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/40"
-                        : "bg-slate-50 dark:bg-slate-950 text-slate-500 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        ? "border-text bg-text text-bg"
+                        : "border-border bg-bg text-muted hover:text-text"
                     }`}
                   >
                     <FaLock className="text-[10px]" />
@@ -280,10 +279,11 @@ export default function AddBlog() {
                   <button
                     type="button"
                     onClick={() => setStatus("production")}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                    aria-pressed={status === "production"}
+                    className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[4px] border px-3 py-2 font-mono text-xs uppercase tracking-[0.08em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       status === "production"
-                        ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                        : "bg-slate-50 dark:bg-slate-950 text-slate-500 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        ? "border-text bg-text text-bg"
+                        : "border-border bg-bg text-muted hover:text-text"
                     }`}
                   >
                     <FaGlobeAmericas className="text-[11px]" />
@@ -293,19 +293,20 @@ export default function AddBlog() {
 
                 {status === "production" && (
                   <div className="pt-1 space-y-1.5">
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    <label htmlFor="blog-publish-date" className="block font-mono text-xs uppercase tracking-[0.08em] text-muted">
                       Schedule Publish Date (optional)
                     </label>
                     <input
+                      id="blog-publish-date"
                       type="datetime-local"
                       value={publishedAt}
                       onChange={(e) => setPublishedAt(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      className="w-full rounded-[4px] border border-border bg-bg px-3 py-2.5 font-sans text-base text-text focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
                     />
                   </div>
                 )}
 
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="font-sans text-sm leading-relaxed text-muted">
                   {status === "draft"
                     ? "Hidden from public readers on the Blogs page."
                     : publishedAt && new Date(publishedAt) > new Date()
@@ -315,15 +316,16 @@ export default function AddBlog() {
               </div>
 
               {/* Cover Image Card */}
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 shadow-sm space-y-3">
-                <span className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <div className="space-y-3 rounded-[4px] border border-border bg-surface p-5 sm:p-6">
+                <label htmlFor="blog-cover-image" className="block font-mono text-xs uppercase tracking-[0.08em] text-muted">
                   Cover Image
-                </span>
+                </label>
                 <div className="relative">
-                  <FaImage className="absolute left-3.5 top-3 text-slate-400 text-xs" />
+                  <FaImage aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-muted" />
                   <input
+                    id="blog-cover-image"
                     type="text"
-                    className="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full rounded-[4px] border border-border bg-bg py-2.5 pl-9 pr-3 font-sans text-base text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
                     placeholder="https://example.com/cover.jpg"
                     value={imageLink}
                     onChange={(e) => setImageLink(e.target.value)}
@@ -331,32 +333,33 @@ export default function AddBlog() {
                 </div>
 
                 {imageLink ? (
-                  <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                  <div className="h-36 overflow-hidden rounded-[4px] border border-border bg-border motion-safe:animate-pulse">
                     <img
                       src={imageLink}
                       alt="Cover Preview"
-                      className="w-full h-36 object-cover"
+                      className="relative z-10 h-36 w-full bg-surface object-cover"
                       onError={(e) => (e.target.style.display = "none")}
                     />
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 py-6 text-center text-[11px] text-slate-400">
+                  <div className="rounded-[4px] border border-dashed border-border py-6 text-center font-mono text-xs uppercase tracking-[0.08em] text-muted">
                     Paste an image URL to preview
                   </div>
                 )}
               </div>
 
               {/* Security & Publish Card */}
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-5 shadow-sm space-y-4">
+              <div className="space-y-4 rounded-[4px] border border-border bg-surface p-5 sm:p-6">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
-                    Admin Password <span className="text-rose-500">*</span>
+                  <label htmlFor="blog-admin-password" className="mb-2 block font-mono text-xs uppercase tracking-[0.08em] text-muted">
+                    Admin Password <span className="text-text">*</span>
                   </label>
                   <div className="relative">
-                    <FaLock className="absolute left-3.5 top-3 text-slate-400 text-xs" />
+                    <FaLock aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-muted" />
                     <input
+                      id="blog-admin-password"
                       type={showPassword ? "text" : "password"}
-                      className="w-full pl-9 pr-10 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                      className="w-full rounded-[4px] border border-border bg-bg py-2.5 pl-9 pr-12 font-sans text-base text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
                       placeholder="Required to save or publish"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -365,29 +368,29 @@ export default function AddBlog() {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-[4px] text-muted transition-colors duration-200 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       {showPassword ? <FaEyeSlash className="text-xs" /> : <FaEye className="text-xs" />}
                     </button>
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex flex-col gap-2 border-t border-border pt-3">
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className={`w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-white transition-all shadow-sm disabled:opacity-50 ${
-                      status === "draft"
-                        ? "bg-amber-600 hover:bg-amber-700"
-                        : "bg-emerald-600 hover:bg-emerald-700"
-                    }`}
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-5 py-2.5 font-mono text-xs uppercase tracking-[0.08em] text-on-accent transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isSubmitting ? (
-                      <span className="loading loading-spinner loading-xs"></span>
+                      <>
+                        <span aria-hidden="true" className="h-3.5 w-3.5 rounded-[4px] border-2 border-on-accent border-t-transparent motion-safe:animate-spin" />
+                        <span>Saving</span>
+                      </>
                     ) : (
                       <>
                         <FaPlus className="text-xs" />
-                        <span>{status === "draft" ? "Save as Draft" : "Publish to Production"}</span>
+                        <span>{status === "draft" ? "Save as draft" : "Publish"}</span>
                       </>
                     )}
                   </button>
@@ -396,7 +399,7 @@ export default function AddBlog() {
                     type="button"
                     onClick={() => navigate(adminBasePath)}
                     disabled={isSubmitting}
-                    className="w-full px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    className="min-h-10 w-full px-4 py-2 font-mono text-xs uppercase tracking-[0.08em] text-muted underline underline-offset-4 transition-colors duration-200 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -406,36 +409,36 @@ export default function AddBlog() {
           </form>
         ) : (
           /* Live Preview Mode */
-          <div className={`${tocTree.length > 0 ? "max-w-6xl" : "max-w-4xl"} mx-auto space-y-6`}>
-            <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                <FaCompass className="text-emerald-600 dark:text-emerald-400 text-sm" />
-                <span>Live Article Preview</span>
+          <div className={`${tocTree.length > 0 ? "max-w-6xl" : "max-w-4xl"} mx-auto space-y-6 motion-safe:animate-tab-enter`}>
+            <div className="flex items-center justify-between gap-3 rounded-[4px] border border-border bg-surface p-4">
+              <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
+                <FaCompass aria-hidden="true" className="text-sm" />
+                <span>Live Preview</span>
               </div>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                  status === "draft"
-                    ? "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300"
-                    : "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
-                }`}
-              >
-                {status === "draft" ? "Draft Mode" : "Production Mode"}
+              <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-muted">
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    status === "draft" ? "border border-muted" : "bg-accent"
+                  }`}
+                />
+                {status === "draft" ? "DRAFT" : "PRODUCTION"}
               </span>
             </div>
 
-            <article className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-10 shadow-sm">
-              <h1 className="font-display text-2xl md:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight mb-4">
-                {title || <span className="text-slate-400 italic">Untitled Article</span>}
+            <article className="rounded-[4px] border border-border bg-surface p-5 sm:p-6">
+              <h1 className="mb-4 font-display text-2xl font-bold leading-[1.05] tracking-tight text-text md:text-4xl">
+                {title || <span className="italic text-muted">Untitled Article</span>}
               </h1>
 
               {shortDescription && (
-                <p className="text-sm md:text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-6 font-medium">
+                <p className="mb-6 font-sans text-sm leading-relaxed text-muted sm:text-base">
                   {shortDescription}
                 </p>
               )}
 
               {imageLink ? (
-                <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 mb-8 max-h-96">
+                <div className="mb-8 max-h-96 overflow-hidden rounded-[4px] border border-border">
                   <CoverImage
                     src={imageLink}
                     alt={title}
@@ -443,7 +446,7 @@ export default function AddBlog() {
                   />
                 </div>
               ) : (
-                <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-xs text-slate-400 mb-8">
+                <div className="mb-8 rounded-[4px] border border-dashed border-border p-8 text-center font-mono text-xs uppercase tracking-[0.08em] text-muted">
                   No cover image provided.
                 </div>
               )}
@@ -471,11 +474,11 @@ export default function AddBlog() {
                 }
               >
                 <div className="min-w-0">
-                  <div className="prose prose-slate dark:prose-invert max-w-none text-slate-800 dark:text-slate-200 prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-950 dark:prose-headings:text-white">
+                  <div className="prose prose-concrete max-w-none">
                     {description ? (
                       <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(htmlWithIds) }} />
                     ) : (
-                      <p className="text-slate-400 italic text-sm">Article content is empty.</p>
+                      <p className="font-sans text-sm italic text-muted">Article content is empty.</p>
                     )}
                   </div>
                 </div>
@@ -498,7 +501,7 @@ export default function AddBlog() {
               <button
                 type="button"
                 onClick={() => handleSwitchTab("edit")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-all shadow-sm"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[4px] border border-border bg-bg px-5 py-2.5 font-mono text-xs uppercase tracking-[0.08em] text-text transition-colors duration-200 hover:border-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <FaPen className="text-[10px]" />
                 <span>Return to Editor</span>
@@ -509,16 +512,16 @@ export default function AddBlog() {
       </div>
 
       {/* Floating Mode Switcher Dock */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)]">
-        <div className="flex items-center gap-1 p-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xl shadow-slate-900/15 dark:shadow-black/50">
+      <div className="fixed bottom-4 left-1/2 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2">
+        <div className="flex items-center gap-1 rounded-[4px] border border-border bg-surface p-1">
           <button
             type="button"
             onClick={() => handleSwitchTab("edit")}
             aria-pressed={activeTab === "edit"}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+            className={`relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-[4px] border-b-2 px-3 font-mono text-xs uppercase tracking-[0.08em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-4 ${
               activeTab === "edit"
-                ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-md"
-                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80"
+                ? "border-accent text-text"
+                : "border-transparent text-muted hover:text-text"
             }`}
           >
             <FaPen className="text-[10px]" />
@@ -529,37 +532,33 @@ export default function AddBlog() {
             type="button"
             onClick={() => handleSwitchTab("preview")}
             aria-pressed={activeTab === "preview"}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+            className={`relative inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-[4px] border-b-2 px-3 font-mono text-xs uppercase tracking-[0.08em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-4 ${
               activeTab === "preview"
-                ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/25"
-                : "text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/50"
+                ? "border-accent text-text"
+                : "border-transparent text-muted hover:text-text"
             }`}
           >
             <FaEye className="text-xs" />
             <span>Live Preview</span>
             {flatItems.length > 0 && (
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
-                  activeTab === "preview"
-                    ? "bg-white/20 text-white"
-                    : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                }`}
+                className="font-mono text-xs tracking-[0.08em] text-muted"
                 title={`${flatItems.length} TOC heading${flatItems.length === 1 ? "" : "s"} detected`}
               >
-                {flatItems.length}
+                [{flatItems.length}]
               </span>
             )}
           </button>
 
           {showScrollTop && (
             <>
-              <div className="w-px h-5 bg-slate-200 dark:bg-slate-700/80 mx-0.5" />
+              <div aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                 aria-label="Scroll to top"
                 title="Scroll to top"
-                className="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-[4px] text-muted transition-colors duration-200 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <FaArrowUp className="text-xs" />
               </button>
