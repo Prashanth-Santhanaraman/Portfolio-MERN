@@ -2,18 +2,6 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import DOMPurify from "dompurify";
 import axios from "./utils/adminAxios";
 import { Toaster, toast } from "react-hot-toast";
-import {
-  FaImage,
-  FaLock,
-  FaEye,
-  FaEyeSlash,
-  FaPlus,
-  FaArrowLeft,
-  FaArrowUp,
-  FaPen,
-  FaCompass,
-  FaGlobeAmericas,
-} from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
 import RichTextEditor from "./components/RichTextEditor";
 import CoverImage from "./components/CoverImage";
@@ -141,7 +129,6 @@ export default function AddBlog() {
               onClick={() => navigate(adminBasePath)}
               className="group mb-3 inline-flex min-h-10 items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-muted transition-colors duration-200 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <FaArrowLeft className="text-[10px] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none" />
               <span>Back to Dashboard</span>
             </button>
 
@@ -170,7 +157,6 @@ export default function AddBlog() {
                   : "border-transparent text-muted hover:text-text"
               }`}
             >
-              <FaPen className="text-[10px]" />
               <span>Editor</span>
             </button>
             <span aria-hidden="true" className="h-5 w-px bg-border" />
@@ -184,7 +170,6 @@ export default function AddBlog() {
                   : "border-transparent text-muted hover:text-text"
               }`}
             >
-              <FaEye className="text-xs" />
               <span>Preview</span>
             </button>
           </div>
@@ -273,7 +258,6 @@ export default function AddBlog() {
                         : "border-border bg-bg text-muted hover:text-text"
                     }`}
                   >
-                    <FaLock className="text-[10px]" />
                     <span>Draft</span>
                   </button>
                   <button
@@ -286,7 +270,6 @@ export default function AddBlog() {
                         : "border-border bg-bg text-muted hover:text-text"
                     }`}
                   >
-                    <FaGlobeAmericas className="text-[11px]" />
                     <span>Production</span>
                   </button>
                 </div>
@@ -320,12 +303,11 @@ export default function AddBlog() {
                 <label htmlFor="blog-cover-image" className="block font-mono text-xs uppercase tracking-[0.08em] text-muted">
                   Cover Image
                 </label>
-                <div className="relative">
-                  <FaImage aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-muted" />
+                <div>
                   <input
                     id="blog-cover-image"
                     type="text"
-                    className="w-full rounded-[4px] border border-border bg-bg py-2.5 pl-9 pr-3 font-sans text-base text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
+                    className="w-full rounded-[4px] border border-border bg-bg px-3 py-2.5 font-sans text-base text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
                     placeholder="https://example.com/cover.jpg"
                     value={imageLink}
                     onChange={(e) => setImageLink(e.target.value)}
@@ -355,11 +337,10 @@ export default function AddBlog() {
                     Admin Password <span className="text-text">*</span>
                   </label>
                   <div className="relative">
-                    <FaLock aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-muted" />
                     <input
                       id="blog-admin-password"
                       type={showPassword ? "text" : "password"}
-                      className="w-full rounded-[4px] border border-border bg-bg py-2.5 pl-9 pr-12 font-sans text-base text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
+                      className="w-full rounded-[4px] border border-border bg-bg py-2.5 pl-3 pr-12 font-sans text-base text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:text-sm"
                       placeholder="Required to save or publish"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -371,7 +352,9 @@ export default function AddBlog() {
                       aria-label={showPassword ? "Hide password" : "Show password"}
                       className="absolute right-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-[4px] text-muted transition-colors duration-200 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
-                      {showPassword ? <FaEyeSlash className="text-xs" /> : <FaEye className="text-xs" />}
+                      <span className="font-mono text-xs uppercase tracking-[0.08em]">
+                        {showPassword ? "Hide" : "Show"}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -388,10 +371,7 @@ export default function AddBlog() {
                         <span>Saving</span>
                       </>
                     ) : (
-                      <>
-                        <FaPlus className="text-xs" />
-                        <span>{status === "draft" ? "Save as draft" : "Publish"}</span>
-                      </>
+                      <span>{status === "draft" ? "Save as draft" : "Publish"}</span>
                     )}
                   </button>
 
@@ -412,7 +392,6 @@ export default function AddBlog() {
           <div className={`${tocTree.length > 0 ? "max-w-6xl" : "max-w-4xl"} mx-auto space-y-6 motion-safe:animate-tab-enter`}>
             <div className="flex items-center justify-between gap-3 rounded-[4px] border border-border bg-surface p-4">
               <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.08em] text-muted">
-                <FaCompass aria-hidden="true" className="text-sm" />
                 <span>Live Preview</span>
               </div>
               <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-muted">
@@ -503,7 +482,6 @@ export default function AddBlog() {
                 onClick={() => handleSwitchTab("edit")}
                 className="inline-flex min-h-11 items-center gap-2 rounded-[4px] border border-border bg-bg px-5 py-2.5 font-mono text-xs uppercase tracking-[0.08em] text-text transition-colors duration-200 hover:border-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <FaPen className="text-[10px]" />
                 <span>Return to Editor</span>
               </button>
             </div>
@@ -524,7 +502,6 @@ export default function AddBlog() {
                 : "border-transparent text-muted hover:text-text"
             }`}
           >
-            <FaPen className="text-[10px]" />
             <span>Editor</span>
           </button>
 
@@ -538,7 +515,6 @@ export default function AddBlog() {
                 : "border-transparent text-muted hover:text-text"
             }`}
           >
-            <FaEye className="text-xs" />
             <span>Live Preview</span>
             {flatItems.length > 0 && (
               <span
@@ -560,7 +536,7 @@ export default function AddBlog() {
                 title="Scroll to top"
                 className="flex min-h-11 min-w-11 items-center justify-center rounded-[4px] text-muted transition-colors duration-200 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <FaArrowUp className="text-xs" />
+                <span className="font-mono text-xs uppercase tracking-[0.08em]">Top</span>
               </button>
             </>
           )}
