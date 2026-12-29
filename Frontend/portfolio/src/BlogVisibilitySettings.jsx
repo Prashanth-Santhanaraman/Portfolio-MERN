@@ -2,17 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "./utils/adminAxios";
 import { Toaster, toast } from "react-hot-toast";
-import {
-  FaArrowLeft,
-  FaExchangeAlt,
-  FaLock,
-  FaEye,
-  FaEyeSlash,
-  FaFileAlt,
-  FaSearch,
-  FaGlobe,
-  FaRegClock,
-} from "react-icons/fa";
+import { FaLock, FaEye, FaEyeSlash, FaSearch } from "react-icons/fa";
 
 export default function BlogVisibilitySettings() {
   const navigate = useNavigate();
@@ -101,60 +91,36 @@ export default function BlogVisibilitySettings() {
     <>
       <Toaster position="top-right" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 my-10 mb-24 font-sans">
-        {/* Back Button */}
+      <main className="mx-auto my-10 mb-24 max-w-5xl px-4 font-sans text-text sm:px-6">
         <button
           type="button"
           onClick={() => navigate(adminBasePath)}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 px-3.5 py-1.5 rounded-full mb-5 transition-colors shadow-sm"
+          className="group mb-8 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wide text-muted transition-colors hover:text-accent motion-reduce:transition-none"
         >
-          <FaArrowLeft className="text-[10px]" />
+          <span className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">←</span>
           <span>Back to Dashboard</span>
         </button>
 
-        {/* Header Card */}
-        <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 backdrop-blur-xl p-6 sm:p-7 mb-6 shadow-sm">
-          <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-teal-500/10 blur-3xl pointer-events-none" />
-          <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-5">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800/60 px-2.5 py-1 rounded-full">
-                Publication Control
-              </span>
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-3 tracking-tight">
-                Blog Visibility
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                Switch articles between Draft and Production modes with password verification.
-              </p>
-            </div>
-
-            {/* Stats */}
-            <div className="flex items-center gap-3 self-start md:self-auto">
-              <div className="px-4 py-2.5 rounded-2xl border border-amber-200/80 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/30">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
-                  <FaRegClock className="text-[10px]" />
-                  <span>Drafts</span>
-                </div>
-                <p className="font-display text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-                  {draftBlogs.length}
-                </p>
-              </div>
-              <div className="px-4 py-2.5 rounded-2xl border border-emerald-200/80 dark:border-emerald-800/50 bg-emerald-50/70 dark:bg-emerald-950/30">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                  <FaGlobe className="text-[10px]" />
-                  <span>Live</span>
-                </div>
-                <p className="font-display text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-                  {productionBlogs.length}
-                </p>
-              </div>
-            </div>
+        <header className="mb-7 flex flex-col justify-between gap-5 border-b border-border pb-6 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-3 font-mono text-xs uppercase tracking-wide text-muted">
+              Admin / Blog Visibility
+            </p>
+            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+              Blog Visibility
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
+              Switch articles between Draft and Production modes with password verification.
+            </p>
           </div>
-        </div>
+          <p className="shrink-0 font-mono text-xs uppercase tracking-wide text-muted">
+            DRAFTS {String(draftBlogs.length).padStart(2, "0")} · LIVE{" "}
+            {String(productionBlogs.length).padStart(2, "0")}
+          </p>
+        </header>
 
-        {/* Filter & Search Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-          <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 self-start">
+        <div className="mb-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div role="tablist" aria-label="Filter blogs" className="flex self-start border-b border-border">
             {[
               { key: "all", label: `All (${blogs.length})` },
               { key: "production", label: `Production (${productionBlogs.length})` },
@@ -163,11 +129,13 @@ export default function BlogVisibilitySettings() {
               <button
                 key={tab.key}
                 type="button"
+                role="tab"
+                aria-selected={filter === tab.key}
                 onClick={() => setFilter(tab.key)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`border-b-2 px-3 py-2 font-mono text-xs uppercase tracking-wide transition-colors motion-reduce:transition-none ${
                   filter === tab.key
-                    ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                    ? "border-text text-text"
+                    : "border-transparent text-muted hover:text-text"
                 }`}
               >
                 {tab.label}
@@ -176,87 +144,83 @@ export default function BlogVisibilitySettings() {
           </div>
 
           <div className="relative w-full sm:w-64">
-            <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+            <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search articles..."
-              className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-500 transition-colors"
+              className="w-full rounded-[4px] border border-border bg-surface py-2 pl-9 pr-3 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
           </div>
         </div>
 
-        {/* Blog Items List */}
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-20 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40">
-            <span className="loading loading-spinner loading-md text-teal-600"></span>
-            <p className="text-xs text-slate-400 mt-2.5">Loading article statuses...</p>
+          <div aria-label="Loading article statuses" className="border-y border-border">
+            {[0, 1, 2, 3, 4].map((row) => (
+              <div
+                key={row}
+                className="grid grid-cols-[32px_56px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-b border-border py-5 last:border-b-0 sm:grid-cols-[36px_72px_minmax(0,1fr)_auto_auto]"
+              >
+                <div className="h-3 w-5 animate-pulse bg-border motion-reduce:animate-none" />
+                <div className="h-12 w-14 animate-pulse bg-border motion-reduce:animate-none sm:h-14 sm:w-[72px]" />
+                <div className="space-y-2">
+                  <div className="h-4 w-2/3 animate-pulse bg-border motion-reduce:animate-none" />
+                  <div className="h-3 w-full max-w-xs animate-pulse bg-border motion-reduce:animate-none" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : filteredBlogs.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40">
-            <FaFileAlt className="text-3xl text-slate-300 dark:text-slate-700 mb-2" />
-            <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+          <div className="border-y border-border py-12">
+            <p className="font-mono text-xs uppercase tracking-wide text-muted">
               {blogs.length === 0 ? "No blog posts found." : "No matching articles."}
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {filteredBlogs.map((blog) => {
+          <div className="border-t border-border">
+            {filteredBlogs.map((blog, index) => {
               const isDraft = blog.status === "draft";
               return (
                 <div
                   key={blog._id}
-                  className="group flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 backdrop-blur-md gap-4 hover:border-teal-400/60 dark:hover:border-teal-700/60 transition-all shadow-sm"
+                  className="group grid grid-cols-[32px_56px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-b border-border py-5 sm:grid-cols-[36px_72px_minmax(0,1fr)_auto_auto]"
                 >
-                  <div className="flex items-center gap-4 min-w-0">
-                    <img
-                      src={blog.imglink}
-                      alt={blog.title}
-                      className="w-16 h-14 sm:w-20 sm:h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-800 shrink-0"
-                      onError={(e) => {
-                        e.target.src = "https://via.placeholder.com/150?text=No+Img";
-                      }}
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">
-                          {blog.title}
-                        </h2>
-                        <span
-                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase shrink-0 ${
-                            isDraft
-                              ? "bg-amber-100/90 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/70"
-                              : "bg-emerald-100/90 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/70"
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              isDraft ? "bg-amber-500" : "bg-emerald-500"
-                            }`}
-                          />
-                          {isDraft ? "Draft" : "Production"}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-1">
-                        {blog.shortdescription || "No short description provided."}
-                      </p>
-                    </div>
+                  <span className="font-mono text-xs text-muted">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <img
+                    src={blog.imglink}
+                    alt={blog.title}
+                    className="h-12 w-14 rounded-[4px] border border-border object-cover grayscale transition-[filter] group-hover:grayscale-0 sm:h-14 sm:w-[72px]"
+                    onError={(e) => {
+                      e.target.src = "https://via.placeholder.com/150?text=No+Img";
+                    }}
+                  />
+                  <div className="group min-w-0">
+                    <h2 className="truncate font-display text-sm font-bold leading-tight sm:text-base">
+                      {blog.title}
+                    </h2>
+                    <p className="mt-1 line-clamp-1 text-sm text-muted">
+                      {blog.shortdescription || "No short description provided."}
+                    </p>
                   </div>
-
-                  {/* Action */}
-                  <div className="flex items-center shrink-0 self-end sm:self-auto">
+                  <span className="col-start-2 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wide text-muted sm:col-auto">
+                    <span
+                      className={`h-2 w-2 rounded-[50%] border ${
+                        isDraft ? "border-muted" : "border-accent bg-accent"
+                      }`}
+                    />
+                    {isDraft ? "Draft" : "Live"}
+                  </span>
+                  <div className="col-start-3 flex items-center sm:col-auto">
                     <button
                       type="button"
                       onClick={() => setTargetBlog(blog)}
-                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all shadow-sm ${
-                        isDraft
-                          ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                          : "bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60"
-                      }`}
+                      className="group/action inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wide text-text underline underline-offset-4 transition-colors hover:text-accent motion-reduce:transition-none"
                     >
-                      <FaExchangeAlt className="text-[10px]" />
-                      <span>{isDraft ? "Publish to Production" : "Move to Draft"}</span>
+                      <span>{isDraft ? "Publish" : "Move to Draft"}</span>
+                      <span className="transition-transform group-hover/action:translate-x-0.5 motion-reduce:transition-none">→</span>
                     </button>
                   </div>
                 </div>
@@ -265,13 +229,11 @@ export default function BlogVisibilitySettings() {
           </div>
         )}
 
-        {/* Modal for Status Change Confirmation */}
         {targetBlog && (
-          <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl animate-fade-in-up">
-              <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-2 font-display font-bold text-sm text-slate-900 dark:text-white">
-                  <FaExchangeAlt className="text-teal-600 dark:text-teal-400" />
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/60 p-4">
+            <div className="w-full max-w-md rounded-[6px] border border-border bg-surface p-6 text-text">
+              <div className="mb-5 flex items-center justify-between border-b border-border pb-4">
+                <div className="font-display text-base font-bold">
                   <span>Change Blog Visibility</span>
                 </div>
                 <button
@@ -280,47 +242,32 @@ export default function BlogVisibilitySettings() {
                     setTargetBlog(null);
                     setConfirmPassword("");
                   }}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition-colors"
+                  aria-label="Close dialog"
+                  className="font-mono text-sm text-muted transition-colors hover:text-accent motion-reduce:transition-none"
                 >
                   ✕
                 </button>
               </div>
 
-              <div className="p-3.5 mb-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-                <p className="font-bold text-xs text-slate-900 dark:text-white truncate">
+              <div className="mb-5 border-b border-border pb-4">
+                <p className="truncate font-display text-sm font-bold">
                   {targetBlog.title}
                 </p>
-                <div className="mt-2.5 flex items-center gap-2 text-[11px]">
-                  <span className="text-slate-500 dark:text-slate-400">Status:</span>
-                  <span
-                    className={`px-2 py-0.5 rounded-md font-bold uppercase ${
-                      targetBlog.status === "draft"
-                        ? "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300"
-                        : "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300"
-                    }`}
-                  >
-                    {targetBlog.status || "production"}
-                  </span>
-                  <span className="text-slate-400">➔</span>
-                  <span
-                    className={`px-2 py-0.5 rounded-md font-bold uppercase ${
-                      targetBlog.status === "draft"
-                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300"
-                        : "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300"
-                    }`}
-                  >
-                    {targetBlog.status === "draft" ? "production" : "draft"}
-                  </span>
-                </div>
+                <p className="mt-2 font-mono text-xs uppercase tracking-wide text-muted">
+                  {targetBlog.status === "draft"
+                    ? "Draft → Production"
+                    : "Production → Draft"}
+                </p>
               </div>
 
               <form onSubmit={handleToggleStatus} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Admin Password Confirmation <span className="text-rose-500">*</span>
+                  <label className="mb-2 flex items-center justify-between font-mono text-xs uppercase tracking-wide text-text">
+                    <span>Admin Password Confirmation</span>
+                    <span className="text-muted">(required)</span>
                   </label>
                   <div className="relative">
-                    <FaLock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+                    <FaLock className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted" />
                     <input
                       type={showPassword ? "text" : "password"}
                       placeholder="Enter admin password..."
@@ -328,12 +275,13 @@ export default function BlogVisibilitySettings() {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       autoFocus
                       required
-                      className="w-full pl-9 pr-10 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-teal-500 transition-colors"
+                      className="w-full rounded-[4px] border border-border bg-surface py-2.5 pl-9 pr-10 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted transition-colors hover:text-accent motion-reduce:transition-none"
                     >
                       {showPassword ? <FaEyeSlash className="text-xs" /> : <FaEye className="text-xs" />}
                     </button>
@@ -347,24 +295,19 @@ export default function BlogVisibilitySettings() {
                       setTargetBlog(null);
                       setConfirmPassword("");
                     }}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    className="px-3 py-2 font-mono text-xs uppercase tracking-wide text-muted underline underline-offset-4 transition-colors hover:text-accent motion-reduce:transition-none"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isUpdating}
-                    className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-semibold text-white shadow-sm disabled:opacity-50 transition-colors ${
-                      targetBlog.status === "draft"
-                        ? "bg-emerald-600 hover:bg-emerald-700"
-                        : "bg-amber-600 hover:bg-amber-700"
-                    }`}
+                    className="inline-flex items-center gap-2 rounded-[4px] bg-accent px-4 py-2 font-mono text-xs uppercase tracking-wide text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
                   >
                     {isUpdating ? (
-                      <span className="loading loading-spinner loading-xs"></span>
+                      <span className="loading loading-spinner loading-xs text-on-accent"></span>
                     ) : (
                       <>
-                        <FaExchangeAlt className="text-xs" />
                         <span>Confirm Change</span>
                       </>
                     )}
@@ -374,7 +317,7 @@ export default function BlogVisibilitySettings() {
             </div>
           </div>
         )}
-      </div>
+      </main>
     </>
   );
 }
