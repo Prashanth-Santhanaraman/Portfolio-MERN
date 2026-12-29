@@ -1034,38 +1034,24 @@ app.get("/project/post/:id", async (req, res) => {
     }
 
     const publicProjects = (user.projects || []).filter((p) => p.status !== "draft");
-    const projectIndex = publicProjects.findIndex(
-      (p) => p.slug === id || generateSlug(p.title) === id
-    );
+    const legacyProjects = user.top3projects || [];
+    const project =
+      publicProjects.find((p) => p.slug === id) ||
+      legacyProjects.find((p) => p.slug === id) ||
+      publicProjects.find((p) => generateSlug(p.title) === id) ||
+      legacyProjects.find((p) => generateSlug(p.title) === id);
 
-    if (projectIndex !== -1) {
-      const projectData = publicProjects[projectIndex].toObject
-        ? publicProjects[projectIndex].toObject()
-        : { ...publicProjects[projectIndex] };
-
-      // projectNumber matching the 1-based index on Projects page
-      projectData.projectNumber = projectIndex + 1;
-      delete projectData._id;
-      delete projectData.id;
-
-      return res.status(200).json(projectData);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
     }
 
-    // Fallback: check legacy top3projects
-    const legacyProject = (user.top3projects || []).find(
-      (p) => p.slug === id || generateSlug(p.title) === id
-    );
-    if (legacyProject) {
-      const projectData = legacyProject.toObject
-        ? legacyProject.toObject()
-        : { ...legacyProject };
-      projectData.projectNumber = null;
-      delete projectData._id;
-      delete projectData.id;
-      return res.status(200).json(projectData);
-    }
+    const projectData = project.toObject ? project.toObject() : { ...project };
+    const projectIndex = publicProjects.indexOf(project);
+    projectData.projectNumber = projectIndex === -1 ? null : projectIndex + 1;
+    delete projectData._id;
+    delete projectData.id;
 
-    return res.status(404).json({ message: "Project not found" });
+    return res.status(200).json(projectData);
   } catch (error) {
     console.error("Error in /project/post/:id route:", error);
     res.status(500).json({ message: "Server Error" });
