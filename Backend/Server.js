@@ -593,6 +593,9 @@ app.put("/updateTop3Selection", strictAuthLimiter, verifyAdminToken, async (req,
       .status(400)
       .json({ message: "Please select up to 3 projects." });
   }
+  if (!projectIds.every((id) => mongoose.Types.ObjectId.isValid(id))) {
+    return res.status(400).json({ message: "One or more selected project IDs are invalid." });
+  }
 
   try {
     const userDetail = await userModel
@@ -608,11 +611,42 @@ app.put("/updateTop3Selection", strictAuthLimiter, verifyAdminToken, async (req,
       return res.status(401).json({ message: "Password is wrong !" });
     }
 
-    const updated = await userModel.findByIdAndUpdate(
-      `${process.env.MONGODBPROFILEID}`,
-      { $set: { selectedTop3ProjectIds: projectIds } },
-      { new: true }
+    const projectIdSet = new Set(projectIds.map((id) => id.toString()));
+    if (projectIdSet.size !== projectIds.length) {
+      return res.status(400).json({ message: "Please select each project only once." });
+    }
+
+    const projects = userDetail.projects || [];
+    const selectedProjects = projectIds.map((projectId) =>
+      projects.find(
+        (project) =>
+          project._id.toString() === projectId.toString() &&
+          project.status !== "draft"
+      )
     );
+    if (selectedProjects.some((project) => !project)) {
+      return res.status(400).json({ message: "Select existing, published projects only." });
+    }
+
+    const selectedProjectIds = new Set(
+      selectedProjects.map((project) => project._id.toString())
+    );
+    const slugCandidates = [
+      ...projects.filter(
+        (project) => !selectedProjectIds.has(project._id.toString())
+      ),
+      ...(userDetail.top3projects || []),
+    ];
+    selectedProjects.forEach((project) => {
+      project.slug = ensureUniqueSlug(
+        generateSlug(project.title),
+        slugCandidates
+      );
+      slugCandidates.push(project);
+    });
+
+    userDetail.selectedTop3ProjectIds = projectIds;
+    const updated = await userDetail.save();
 
     return res.status(200).json({
       message: "Top 3 projects selection updated successfully !",
@@ -667,6 +701,10 @@ app.post("/newTop3Projects", strictAuthLimiter, verifyAdminToken, async (req, re
         $push: {
           top3projects: {
             title,
+            slug: ensureUniqueSlug(
+              generateSlug(title),
+              [...(userDetail.projects || []), ...(userDetail.top3projects || [])]
+            ),
             shortdescription,
             description,
             websitelink,
@@ -718,11 +756,17 @@ app.put("/editTop3Project/:id", strictAuthLimiter, verifyAdminToken, async (req,
       return res.status(401).json({ message: "Password is wrong !" });
     }
 
+    const slug = ensureUniqueSlug(
+      generateSlug(title),
+      [...(userDetail.projects || []), ...(userDetail.top3projects || [])],
+      id
+    );
     const updated = await userModel.findOneAndUpdate(
       { _id: `${process.env.MONGODBPROFILEID}`, "top3projects._id": id },
       {
         $set: {
           "top3projects.$.title": title,
+          "top3projects.$.slug": slug,
           "top3projects.$.shortdescription": shortdescription,
           "top3projects.$.description": description,
           "top3projects.$.websitelink": websitelink,

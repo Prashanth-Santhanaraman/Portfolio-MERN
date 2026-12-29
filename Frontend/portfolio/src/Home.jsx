@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import profileImg from "./images/prashanth_1.jpg";
 import getProjectImageUrl from "./utils/projectImage";
-import { getProjectRouteKey } from "./utils/slugify";
+import { getPostSlug } from "./utils/slugify";
 import { FaAward, FaTimes } from "react-icons/fa";
 import { LuArrowDown, LuArrowUpRight } from "react-icons/lu";
 
@@ -158,7 +158,7 @@ export default function Home() {
 
   useEffect(() => {
     axios
-      .get(`${import.meta.env.VITE_BACKENDLINK}/getTop3Projects?includeIds=true`)
+      .get(`${import.meta.env.VITE_BACKENDLINK}/getTop3Projects`)
       .then((res) => setTopProjects(res.data.projects || []))
       .catch((err) => console.error(err))
       .finally(() => setIsLoading(false));
@@ -313,7 +313,7 @@ export default function Home() {
                 {featuredProject && (
                   <article className="group relative grid gap-6 border-t border-hairline pt-8 pb-12 md:grid-cols-12 md:gap-10 md:pb-16">
                     <Link
-                      to={`/projects/posts/${getProjectRouteKey(featuredProject)}`}
+                      to={`/projects/posts/${getPostSlug(featuredProject)}`}
                       aria-label={`Read the ${featuredProject.title} project`}
                       className="block overflow-hidden rounded-[4px] border border-hairline bg-surface md:col-span-7 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
@@ -345,7 +345,7 @@ export default function Home() {
 
                       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                         <Link
-                          to={`/projects/posts/${getProjectRouteKey(featuredProject)}`}
+                          to={`/projects/posts/${getPostSlug(featuredProject)}`}
                           className="group/link inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-accent px-5 font-mono text-xs uppercase tracking-[0.12em] text-on-accent transition-colors duration-200 ease-out hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                         >
                           Project details
@@ -386,7 +386,7 @@ export default function Home() {
                         <h3 className="home-heading text-xl font-semibold leading-tight tracking-[-0.025em] sm:text-2xl">
                           {/* Stretched link makes the whole row clickable */}
                           <Link
-                            to={`/projects/posts/${getProjectRouteKey(project)}`}
+                            to={`/projects/posts/${getPostSlug(project)}`}
                             className="transition-colors duration-200 ease-out after:absolute after:inset-0 group-hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                           >
                             {project.title}

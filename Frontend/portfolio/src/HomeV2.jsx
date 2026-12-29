@@ -5,7 +5,7 @@ import axios from "axios";
 import profileImg from "./images/prashanth_1.jpg";
 import CoverImage from "./components/CoverImage";
 import getProjectImageUrl from "./utils/projectImage";
-import { getProjectRouteKey } from "./utils/slugify";
+import { getPostSlug } from "./utils/slugify";
 import {
   FaGithub,
   FaNodeJs,
@@ -187,7 +187,7 @@ export default function Home() {
 
   useEffect(() => {
     axios
-      .get(`${import.meta.env.VITE_BACKENDLINK}/getTop3Projects?includeIds=true`)
+      .get(`${import.meta.env.VITE_BACKENDLINK}/getTop3Projects`)
       .then((res) => {
         setTopProjects(res.data.projects || []);
         setIsLoading(false);
@@ -301,7 +301,7 @@ export default function Home() {
                 >
                   {idx === 0 && (
                     <Link
-                      to={`/projects/posts/${getProjectRouteKey(project)}`}
+                      to={`/projects/posts/${getPostSlug(project)}`}
                       className="group block overflow-hidden border border-border bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:col-span-7"
                       aria-label={`Read the ${project.title} project`}
                     >
@@ -318,7 +318,7 @@ export default function Home() {
                       {String(idx + 1).padStart(2, "0")} / {idx === 0 ? "Featured project" : "Project"}
                     </p>
                     <Link
-                      to={`/projects/posts/${getProjectRouteKey(project)}`}
+                      to={`/projects/posts/${getPostSlug(project)}`}
                       className={`font-display font-bold leading-tight tracking-tight text-text transition-colors hover:text-accent ${idx === 0 ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl"} ${focusRing}`}
                     >
                       {project.title}
@@ -328,7 +328,7 @@ export default function Home() {
                     </p>
                     <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 font-mono text-xs uppercase tracking-widest">
                       <Link
-                        to={`/projects/posts/${getProjectRouteKey(project)}`}
+                        to={`/projects/posts/${getPostSlug(project)}`}
                         className={`text-text transition-colors hover:text-accent ${focusRing}`}
                       >
                         Project details →
