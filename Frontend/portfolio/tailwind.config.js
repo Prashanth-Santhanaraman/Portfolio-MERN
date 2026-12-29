@@ -30,6 +30,18 @@ export default {
         mono: ["JetBrains Mono", "monospace"],
       },
       keyframes: {
+        "loading-enter": {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+        "loading-progress": {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(333%)" },
+        },
+        "loading-skeleton": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.55" },
+        },
         "overlay-in": {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" },
@@ -48,6 +60,9 @@ export default {
         },
       },
       animation: {
+        "loading-enter": "loading-enter 200ms ease-out",
+        "loading-progress": "loading-progress 1.2s ease-in-out infinite",
+        "loading-skeleton": "loading-skeleton 1.6s ease-in-out infinite",
         "overlay-in": "overlay-in 150ms ease-out",
         "panel-in": "panel-in 200ms ease-out",
         "view-enter": "view-enter 200ms ease-out",
