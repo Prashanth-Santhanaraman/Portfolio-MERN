@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import CoverImage from "./components/CoverImage";
-import { getPostSlug } from "./utils/slugify";
+import { getProjectRouteKey } from "./utils/slugify";
 import getProjectImageUrl from "./utils/projectImage";
 import { LuSearch, LuX } from "react-icons/lu";
 
@@ -187,7 +187,7 @@ export default function Projects() {
                   LATEST RELEASE / {String(total).padStart(2, "0")}
                 </p>
                 <Link
-                  to={`/projects/posts/${getPostSlug(featured)}`}
+                  to={`/projects/posts/${getProjectRouteKey(featured)}`}
                   state={{ projectNumber: total }}
                   className="group/title inline-block text-ink transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
                 >
@@ -200,7 +200,7 @@ export default function Projects() {
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
                   <Link
-                    to={`/projects/posts/${getPostSlug(featured)}`}
+                    to={`/projects/posts/${getProjectRouteKey(featured)}`}
                     state={{ projectNumber: total }}
                     className="group inline-flex min-h-11 items-center gap-3 rounded-[5px] bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                   >
@@ -298,7 +298,7 @@ export default function Projects() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                         <Link
-                          to={`/projects/posts/${getPostSlug(project)}`}
+                          to={`/projects/posts/${getProjectRouteKey(project)}`}
                           state={{ projectNumber }}
                           className="text-base font-semibold leading-snug text-ink transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:text-lg"
                         >
@@ -334,7 +334,7 @@ export default function Projects() {
                     )}
 
                     <Link
-                      to={`/projects/posts/${getPostSlug(project)}`}
+                      to={`/projects/posts/${getProjectRouteKey(project)}`}
                       state={{ projectNumber }}
                       aria-label={`Read case study: ${project.title}`}
                       className="col-start-2 justify-self-end text-ink transition-colors duration-200 group-hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:col-start-3 sm:row-start-1 md:col-auto md:row-auto md:pt-1"

@@ -1036,6 +1036,9 @@ app.get("/project/post/:id", async (req, res) => {
     const publicProjects = (user.projects || []).filter((p) => p.status !== "draft");
     const legacyProjects = user.top3projects || [];
     const project =
+      (mongoose.Types.ObjectId.isValid(id) &&
+        (publicProjects.find((p) => p._id.toString() === id) ||
+          legacyProjects.find((p) => p._id.toString() === id))) ||
       publicProjects.find((p) => p.slug === id) ||
       legacyProjects.find((p) => p.slug === id) ||
       publicProjects.find((p) => generateSlug(p.title) === id) ||
