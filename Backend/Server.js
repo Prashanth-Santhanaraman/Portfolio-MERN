@@ -234,11 +234,13 @@ if (!ADMIN_JWT_SECRET) {
   throw new Error("ADMIN_JWT_SECRET environment variable is required");
 }
 const isProduction = process.env.NODE_ENV === "production";
+const useCrossSiteCookie =
+  isProduction || process.env.CLIENT_URL?.startsWith("https://");
 const ADMIN_COOKIE_NAME = "admin_v2_token";
 const adminCookieOptions = {
   httpOnly: true,
-  secure: isProduction,
-  sameSite: isProduction ? "none" : "lax",
+  secure: useCrossSiteCookie,
+  sameSite: useCrossSiteCookie ? "none" : "lax",
   maxAge: 24 * 60 * 60 * 1000,
   path: "/",
 };
@@ -1317,8 +1319,8 @@ app.post("/api/admin/login", requireTrustedOrigin, strictAuthLimiter, async (req
 app.post("/api/admin/logout", requireTrustedOrigin, (req, res) => {
   res.clearCookie(ADMIN_COOKIE_NAME, {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
+    secure: useCrossSiteCookie,
+    sameSite: useCrossSiteCookie ? "none" : "lax",
     path: "/",
   });
   return res.status(200).json({ success: true, message: "Logged out." });
