@@ -14,6 +14,14 @@ export function setAdminLogoutHandler(fn) {
   logoutHandler = fn;
 }
 
+adminAxios.interceptors.request.use((config) => {
+  const token = localStorage.getItem("admin_v2_token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 adminAxios.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -22,6 +30,7 @@ adminAxios.interceptors.response.use(
         logoutHandler();
       } else {
         localStorage.removeItem("admin_v2_user");
+        localStorage.removeItem("admin_v2_token");
       }
     }
     return Promise.reject(error);

@@ -185,7 +185,7 @@ app.use(cors({
     return callback(new Error(`CORS blocked for origin: ${origin}`));
   },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type"],
+  allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true
 }));
 
@@ -263,7 +263,11 @@ const verifyAdminToken = (req, res, next) => {
     return res.status(403).json({ success: false, message: "Request origin is not allowed." });
   }
 
-  const token = getCookieValue(req, ADMIN_COOKIE_NAME);
+  const cookieToken = getCookieValue(req, ADMIN_COOKIE_NAME);
+  const authHeader = req.headers.authorization;
+  const bearerToken =
+    authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
+  const token = cookieToken || bearerToken;
 
   if (!token) {
     return res.status(401).json({ success: false, message: "Unauthorized: No token provided" });
@@ -1308,6 +1312,7 @@ app.post("/api/admin/login", requireTrustedOrigin, strictAuthLimiter, async (req
       success: true,
       message: "Login successful!",
       username: configuredUsername,
+      token,
     });
   } catch (error) {
     console.error("Admin Login Error:", error);

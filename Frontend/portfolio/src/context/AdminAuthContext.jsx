@@ -22,12 +22,12 @@ export function AdminAuthProvider({ children }) {
     localStorage.removeItem("admin_v2_token");
   };
 
-  // Remove tokens persisted by older versions; authentication now uses the HttpOnly cookie.
   useEffect(() => {
-    localStorage.removeItem("admin_v2_token");
+    const token = localStorage.getItem("admin_v2_token");
     axios
       .get(`${import.meta.env.VITE_BACKENDLINK}/api/admin/verify`, {
         withCredentials: true,
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
       .then((res) => {
         if (res.data.success) {
@@ -53,28 +53,12 @@ export function AdminAuthProvider({ children }) {
     );
 
     if (res.data.success) {
-      let session;
-      try {
-        session = await axios.get(
-          `${import.meta.env.VITE_BACKENDLINK}/api/admin/verify`,
-          { withCredentials: true }
-        );
-      } catch (error) {
-        if (error.response?.status === 401) {
-          throw new Error(
-            "Login succeeded, but the browser did not send the admin session cookie. Check the backend cookie settings and browser cookie storage."
-          );
-        }
-        throw error;
-      }
-
-      if (!session.data.success || !session.data.user) {
-        throw new Error("Login succeeded, but the admin session could not be verified.");
-      }
-
-      const user = { username: session.data.user.username || res.data.username };
+      const user = { username: res.data.username };
       setAdminUser(user);
       localStorage.setItem("admin_v2_user", JSON.stringify(user));
+      if (res.data.token) {
+        localStorage.setItem("admin_v2_token", res.data.token);
+      }
       return res.data;
     }
     throw new Error(res.data.message || "Login failed");
