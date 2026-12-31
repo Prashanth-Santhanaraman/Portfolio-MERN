@@ -159,6 +159,18 @@ const allowedOrigins = [
     : [])
 ].filter(Boolean);
 
+const hasTrustedOrigin = (req) => {
+  const origin = req.get("Origin");
+  return Boolean(origin && allowedOrigins.includes(origin));
+};
+
+const requireTrustedOrigin = (req, res, next) => {
+  if (!hasTrustedOrigin(req)) {
+    return res.status(403).json({ success: false, message: "Request origin is not allowed." });
+  }
+  next();
+};
+
 app.use(cors({
   origin: (origin, callback) => {
     // Requests without an Origin header do not need a cross-origin grant.
@@ -173,7 +185,7 @@ app.use(cors({
     return callback(new Error(`CORS blocked for origin: ${origin}`));
   },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  allowedHeaders: ["Content-Type"],
   credentials: true
 }));
 
@@ -245,11 +257,11 @@ function getCookieValue(req, name) {
 
 // Auth Middleware: protects all Admin & write endpoints
 const verifyAdminToken = (req, res, next) => {
-  const cookieToken = getCookieValue(req, ADMIN_COOKIE_NAME);
-  const authHeader = req.headers.authorization;
-  const bearerToken =
-    authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
-  const token = cookieToken || bearerToken;
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method) && !hasTrustedOrigin(req)) {
+    return res.status(403).json({ success: false, message: "Request origin is not allowed." });
+  }
+
+  const token = getCookieValue(req, ADMIN_COOKIE_NAME);
 
   if (!token) {
     return res.status(401).json({ success: false, message: "Unauthorized: No token provided" });
@@ -1247,7 +1259,7 @@ app.patch("/toggleBlogStatus/:id", strictAuthLimiter, verifyAdminToken, async (r
 // ── ADMIN V2 AUTH & PROTECTED ENDPOINTS ──────────────────────────────────────
 
 // Admin Login Route: checks username and password using bcrypt
-app.post("/api/admin/login", strictAuthLimiter, async (req, res) => {
+app.post("/api/admin/login", requireTrustedOrigin, strictAuthLimiter, async (req, res) => {
   const { username, password } = req.body;
 
   if (!username || !password) {
@@ -1294,7 +1306,6 @@ app.post("/api/admin/login", strictAuthLimiter, async (req, res) => {
       success: true,
       message: "Login successful!",
       username: configuredUsername,
-      token,
     });
   } catch (error) {
     console.error("Admin Login Error:", error);
@@ -1303,7 +1314,7 @@ app.post("/api/admin/login", strictAuthLimiter, async (req, res) => {
 });
 
 // Admin Logout Route: clears the HttpOnly session cookie
-app.post("/api/admin/logout", (req, res) => {
+app.post("/api/admin/logout", requireTrustedOrigin, (req, res) => {
   res.clearCookie(ADMIN_COOKIE_NAME, {
     httpOnly: true,
     secure: isProduction,

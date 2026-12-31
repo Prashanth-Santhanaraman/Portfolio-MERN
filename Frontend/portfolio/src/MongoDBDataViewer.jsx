@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import adminAxios from "./utils/adminAxios";
 import { Toaster, toast } from "react-hot-toast";
 import {
   FaArrowLeft,
@@ -10,11 +10,9 @@ import {
   FaCopy,
   FaLayerGroup,
 } from "react-icons/fa";
-import { useAdminAuth } from "./context/AdminAuthContext";
 
 export default function MongoDBDataViewer() {
   const navigate = useNavigate();
-  const { token } = useAdminAuth();
 
   const [loading, setLoading] = useState(true);
   const [databaseName, setDatabaseName] = useState("");
@@ -25,11 +23,8 @@ export default function MongoDBDataViewer() {
   const fetchMongoData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await axios.get(
-        `${import.meta.env.VITE_BACKENDLINK}/api/admin/mongodb-data`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+      const res = await adminAxios.get(
+        `${import.meta.env.VITE_BACKENDLINK}/api/admin/mongodb-data`
       );
       if (res.data.success) {
         setDatabaseName(res.data.database || "MongoDB");
@@ -48,7 +43,7 @@ export default function MongoDBDataViewer() {
     } finally {
       setLoading(false);
     }
-  }, [token, activeCollection]);
+  }, [activeCollection]);
 
   useEffect(() => {
     fetchMongoData();
