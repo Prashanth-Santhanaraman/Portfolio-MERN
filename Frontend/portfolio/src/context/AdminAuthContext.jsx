@@ -53,7 +53,26 @@ export function AdminAuthProvider({ children }) {
     );
 
     if (res.data.success) {
-      const user = { username: res.data.username };
+      let session;
+      try {
+        session = await axios.get(
+          `${import.meta.env.VITE_BACKENDLINK}/api/admin/verify`,
+          { withCredentials: true }
+        );
+      } catch (error) {
+        if (error.response?.status === 401) {
+          throw new Error(
+            "Login succeeded, but the browser did not send the admin session cookie. Check the backend cookie settings and browser cookie storage."
+          );
+        }
+        throw error;
+      }
+
+      if (!session.data.success || !session.data.user) {
+        throw new Error("Login succeeded, but the admin session could not be verified.");
+      }
+
+      const user = { username: session.data.user.username || res.data.username };
       setAdminUser(user);
       localStorage.setItem("admin_v2_user", JSON.stringify(user));
       return res.data;
